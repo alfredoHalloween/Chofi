@@ -33,4 +33,12 @@ final class ProductsEndpointTests: XCTestCase {
         XCTAssertEqual(endpoint.path, "/product/7")
         XCTAssertEqual(endpoint.method, .put)
     }
+
+    func testByBarcodeIsGetProductBarcode() {
+        let endpoint = ProductsEndpoint.byBarcode("7501000000011")
+
+        XCTAssertEqual(endpoint.path, "/product/barcode/7501000000011")
+        XCTAssertEqual(endpoint.method, .get)
+        XCTAssertNil(endpoint.body)
+    }
 }
