@@ -6,19 +6,27 @@
 //
 
 import XCTest
+import NetworkKit
 @testable import Chofi
 
-/// Doble de `ProductsDataManagerProtocol`. Devuelve `result` y cuenta las llamadas.
+/// Doble de `ProductsDataManagerProtocol`. Devuelve `result` (listado) o `barcodeResult` (búsqueda
+/// por código) y cuenta las llamadas.
 /// Con `holdsResponse` en `true`, la respuesta espera hasta llamar a `release()`.
 @MainActor
 private final class FakeProductsDataManager: ProductsDataManagerProtocol {
     var result: Result<[Product], Error>
+    var barcodeResult: Result<Product, Error>
     var holdsResponse = false
     private(set) var callCount = 0
+    private(set) var requestedBarcodes: [String] = []
     private var pending: CheckedContinuation<Void, Never>?
 
-    init(result: Result<[Product], Error> = .success(Product.samples)) {
+    var barcodeCallCount: Int { requestedBarcodes.count }
+
+    init(result: Result<[Product], Error> = .success(Product.samples),
+         barcodeResult: Result<Product, Error> = .success(Product.samples[0])) {
         self.result = result
+        self.barcodeResult = barcodeResult
     }
 
     func fetchProducts() async throws -> [Product] {
@@ -27,6 +35,14 @@ private final class FakeProductsDataManager: ProductsDataManagerProtocol {
             await withCheckedContinuation { pending = $0 }
         }
         return try result.get()
+    }
+
+    func fetchProduct(barcode: String) async throws -> Product {
+        requestedBarcodes.append(barcode)
+        if holdsResponse {
+            await withCheckedContinuation { pending = $0 }
+        }
+        return try barcodeResult.get()
     }
 
     // El listado no crea ni edita; estos métodos solo cumplen el protocolo.
@@ -188,5 +204,141 @@ final class ProductListViewModelTests: XCTestCase {
         viewModel.searchText = "zzzz"
 
         XCTAssertTrue(viewModel.filteredProducts.isEmpty)
+    }
+
+    // MARK: - Búsqueda por código de barras (SPEC 08)
+
+    private func makeLoadedViewModel(
+        barcodeResult: Result<Product, Error>
+    ) async -> (ProductListViewModel, FakeProductsDataManager) {
+        let dataManager = FakeProductsDataManager(barcodeResult: barcodeResult)
+        let viewModel = ProductListViewModel(dataManager: dataManager)
+        await viewModel.fetchProducts()
+        return (viewModel, dataManager)
+    }
+
+    private var notFoundError: NetworkError {
+        .httpStatus(code: 404, data: Data(#"{"message":"Recurso no encontrado"}"#.utf8))
+    }
+
+    func testInitialLookupStateIsIdle() {
+        let viewModel = ProductListViewModel(dataManager: FakeProductsDataManager())
+
+        XCTAssertEqual(viewModel.lookupState, .idle)
+        XCTAssertNil(viewModel.scannedProduct)
+    }
+
+    func testLookupOfExistingProductUpdatesListAndSetsScannedProduct() async {
+        let original = Product.samples[0]
+        let fresh = Product(id: original.id, name: "Arroz 1 kg", price: 35, barcode: original.barcode, brand: original.brand)
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .success(fresh))
+
+        await viewModel.lookup(barcode: "7501000000011")
+
+        XCTAssertEqual(dataManager.requestedBarcodes, ["7501000000011"])
+        XCTAssertEqual(viewModel.scannedProduct, fresh)
+        XCTAssertEqual(viewModel.lookupState, .idle)
+        var expected = Product.samples
+        expected[0] = fresh
+        XCTAssertEqual(viewModel.state.data, expected)
+    }
+
+    func testLookupOfProductNotInListAppendsIt() async {
+        let new = Product(id: 99, name: "Café 200 g", price: 89, barcode: "7501000000999", brand: Product.samples[0].brand)
+        let (viewModel, _) = await makeLoadedViewModel(barcodeResult: .success(new))
+
+        await viewModel.lookup(barcode: "7501000000999")
+
+        XCTAssertEqual(viewModel.state.data, Product.samples + [new])
+        XCTAssertEqual(viewModel.scannedProduct, new)
+    }
+
+    func testLookupWith404SetsNotFound() async {
+        let (viewModel, _) = await makeLoadedViewModel(barcodeResult: .failure(notFoundError))
+
+        await viewModel.lookup(barcode: "7501000000000")
+
+        XCTAssertEqual(viewModel.lookupState, .notFound(barcode: "7501000000000"))
+        XCTAssertNil(viewModel.scannedProduct)
+        XCTAssertEqual(viewModel.state.data, Product.samples)
+    }
+
+    func testLookupWithTransportErrorSetsFailed() async {
+        let (viewModel, _) = await makeLoadedViewModel(barcodeResult: .failure(FakeError()))
+
+        await viewModel.lookup(barcode: "7501000000011")
+
+        XCTAssertEqual(viewModel.lookupState, .failed(barcode: "7501000000011", message: "Sin conexión"))
+        XCTAssertNil(viewModel.scannedProduct)
+    }
+
+    func testRetryLookupRepeatsWithSameBarcode() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .failure(FakeError()))
+        await viewModel.lookup(barcode: "7501000000011")
+
+        dataManager.barcodeResult = .success(Product.samples[0])
+        await viewModel.retryLookup()
+
+        XCTAssertEqual(dataManager.requestedBarcodes, ["7501000000011", "7501000000011"])
+        XCTAssertEqual(viewModel.scannedProduct, Product.samples[0])
+        XCTAssertEqual(viewModel.lookupState, .idle)
+    }
+
+    /// La alerta llama a `dismissLookup()` al cerrarse, antes de que corra el `Task` de "Reintentar".
+    func testRetryLookupAfterDismissStillRepeatsWithSameBarcode() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .failure(FakeError()))
+        await viewModel.lookup(barcode: "7501000000011")
+
+        viewModel.dismissLookup()
+        dataManager.barcodeResult = .success(Product.samples[0])
+        await viewModel.retryLookup()
+
+        XCTAssertEqual(dataManager.requestedBarcodes, ["7501000000011", "7501000000011"])
+        XCTAssertEqual(viewModel.scannedProduct, Product.samples[0])
+    }
+
+    func testRetryLookupWithoutFailureDoesNothing() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .failure(notFoundError))
+        await viewModel.lookup(barcode: "7501000000000")
+
+        await viewModel.retryLookup()
+
+        XCTAssertEqual(dataManager.barcodeCallCount, 1)
+        XCTAssertEqual(viewModel.lookupState, .notFound(barcode: "7501000000000"))
+    }
+
+    func testEmptyOrWhitespaceBarcodeDoesNotCallDataManager() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .success(Product.samples[0]))
+
+        await viewModel.lookup(barcode: "")
+        await viewModel.lookup(barcode: "   ")
+
+        XCTAssertEqual(dataManager.barcodeCallCount, 0)
+        XCTAssertEqual(viewModel.lookupState, .idle)
+    }
+
+    func testSecondLookupWhileSearchingDoesNotCallDataManagerAgain() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .success(Product.samples[0]))
+        dataManager.holdsResponse = true
+
+        let firstLookup = Task { await viewModel.lookup(barcode: "7501000000011") }
+        while dataManager.barcodeCallCount == 0 { await Task.yield() }
+        XCTAssertEqual(viewModel.lookupState, .searching(barcode: "7501000000011"))
+
+        await viewModel.lookup(barcode: "7501000000028")
+        XCTAssertEqual(dataManager.barcodeCallCount, 1)
+
+        dataManager.release()
+        await firstLookup.value
+        XCTAssertEqual(viewModel.scannedProduct, Product.samples[0])
+    }
+
+    func testDismissLookupReturnsToIdle() async {
+        let (viewModel, _) = await makeLoadedViewModel(barcodeResult: .failure(notFoundError))
+        await viewModel.lookup(barcode: "7501000000000")
+
+        viewModel.dismissLookup()
+
+        XCTAssertEqual(viewModel.lookupState, .idle)
     }
 }
