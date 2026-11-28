@@ -284,6 +284,29 @@ final class ProductListViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.lookupState, .idle)
     }
 
+    /// La alerta llama a `dismissLookup()` al cerrarse, antes de que corra el `Task` de "Reintentar".
+    func testRetryLookupAfterDismissStillRepeatsWithSameBarcode() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .failure(FakeError()))
+        await viewModel.lookup(barcode: "7501000000011")
+
+        viewModel.dismissLookup()
+        dataManager.barcodeResult = .success(Product.samples[0])
+        await viewModel.retryLookup()
+
+        XCTAssertEqual(dataManager.requestedBarcodes, ["7501000000011", "7501000000011"])
+        XCTAssertEqual(viewModel.scannedProduct, Product.samples[0])
+    }
+
+    func testRetryLookupWithoutFailureDoesNothing() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .failure(notFoundError))
+        await viewModel.lookup(barcode: "7501000000000")
+
+        await viewModel.retryLookup()
+
+        XCTAssertEqual(dataManager.barcodeCallCount, 1)
+        XCTAssertEqual(viewModel.lookupState, .notFound(barcode: "7501000000000"))
+    }
+
     func testEmptyOrWhitespaceBarcodeDoesNotCallDataManager() async {
         let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .success(Product.samples[0]))
 

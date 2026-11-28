@@ -30,6 +30,10 @@ final class ProductListViewModel {
     /// Producto encontrado por código. La vista navega a su detalle con `.navigationDestination(item:)`.
     var scannedProduct: Product?
 
+    /// Código de la última búsqueda fallida. Vive aparte de `lookupState` porque la alerta llama a
+    /// `dismissLookup()` al cerrarse, antes de que corra el `Task` de "Reintentar".
+    private var failedBarcode: String?
+
     private let dataManager: ProductsDataManagerProtocol
 
     init(dataManager: ProductsDataManagerProtocol = ProductsDataManager()) {
@@ -79,6 +83,7 @@ final class ProductListViewModel {
         if case .searching = lookupState { return }
 
         lookupState = .searching(barcode: barcode)
+        failedBarcode = nil
 
         do {
             let product = try await dataManager.fetchProduct(barcode: barcode)
@@ -88,13 +93,14 @@ final class ProductListViewModel {
         } catch NetworkError.httpStatus(code: 404, _) {
             lookupState = .notFound(barcode: barcode)
         } catch {
+            failedBarcode = barcode
             lookupState = .failed(barcode: barcode, message: error.localizedDescription)
         }
     }
 
-    /// Repite la búsqueda con el código de `.failed`. En cualquier otro estado no hace nada.
+    /// Repite la última búsqueda que terminó en `.failed`. Si no hubo ninguna, no hace nada.
     func retryLookup() async {
-        guard case .failed(let barcode, _) = lookupState else { return }
+        guard let barcode = failedBarcode else { return }
         lookupState = .idle
         await lookup(barcode: barcode)
     }
