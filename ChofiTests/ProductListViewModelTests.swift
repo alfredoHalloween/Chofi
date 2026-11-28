@@ -8,17 +8,24 @@
 import XCTest
 @testable import Chofi
 
-/// Doble de `ProductsDataManagerProtocol`. Devuelve `result` y cuenta las llamadas.
+/// Doble de `ProductsDataManagerProtocol`. Devuelve `result` (listado) o `barcodeResult` (búsqueda
+/// por código) y cuenta las llamadas.
 /// Con `holdsResponse` en `true`, la respuesta espera hasta llamar a `release()`.
 @MainActor
 private final class FakeProductsDataManager: ProductsDataManagerProtocol {
     var result: Result<[Product], Error>
+    var barcodeResult: Result<Product, Error>
     var holdsResponse = false
     private(set) var callCount = 0
+    private(set) var requestedBarcodes: [String] = []
     private var pending: CheckedContinuation<Void, Never>?
 
-    init(result: Result<[Product], Error> = .success(Product.samples)) {
+    var barcodeCallCount: Int { requestedBarcodes.count }
+
+    init(result: Result<[Product], Error> = .success(Product.samples),
+         barcodeResult: Result<Product, Error> = .success(Product.samples[0])) {
         self.result = result
+        self.barcodeResult = barcodeResult
     }
 
     func fetchProducts() async throws -> [Product] {
@@ -27,6 +34,14 @@ private final class FakeProductsDataManager: ProductsDataManagerProtocol {
             await withCheckedContinuation { pending = $0 }
         }
         return try result.get()
+    }
+
+    func fetchProduct(barcode: String) async throws -> Product {
+        requestedBarcodes.append(barcode)
+        if holdsResponse {
+            await withCheckedContinuation { pending = $0 }
+        }
+        return try barcodeResult.get()
     }
 
     // El listado no crea ni edita; estos métodos solo cumplen el protocolo.

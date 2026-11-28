@@ -9,6 +9,7 @@ import NetworkKit
 
 protocol ProductsDataManagerProtocol {
     func fetchProducts() async throws -> [Product]
+    func fetchProduct(barcode: String) async throws -> Product
     func createProduct(_ request: ProductRequest) async throws -> Product
     func updateProduct(id: Int, _ request: ProductRequest) async throws -> Product
 }
@@ -23,6 +24,10 @@ final class ProductsDataManager: ProductsDataManagerProtocol {
 
     func fetchProducts() async throws -> [Product] {
         return try await client.request(ProductsEndpoint.products)
+    }
+
+    func fetchProduct(barcode: String) async throws -> Product {
+        return try await client.request(ProductsEndpoint.byBarcode(barcode))
     }
 
     func createProduct(_ request: ProductRequest) async throws -> Product {

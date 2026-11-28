@@ -171,6 +171,8 @@ struct ProductFormView: View {
 private struct PreviewProductsDataManager: ProductsDataManagerProtocol {
     func fetchProducts() async throws -> [Product] { Product.samples }
 
+    func fetchProduct(barcode: String) async throws -> Product { Product.samples[0] }
+
     func createProduct(_ request: ProductRequest) async throws -> Product {
         try await Task.sleep(for: .seconds(1))
         return Product(id: 99, name: request.name, price: request.price, barcode: request.barcode,

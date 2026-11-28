@@ -28,6 +28,10 @@ private final class FakeProductFormDataManager: ProductsDataManagerProtocol {
         fatalError("No se usa en ProductFormViewModelTests")
     }
 
+    func fetchProduct(barcode: String) async throws -> Product {
+        fatalError("No se usa en ProductFormViewModelTests")
+    }
+
     func createProduct(_ request: ProductRequest) async throws -> Product {
         createdRequests.append(request)
         return try await respond()
