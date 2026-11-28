@@ -6,7 +6,16 @@
 //
 
 import Foundation
+import NetworkKit
 import Observation
+
+/// Estado de la búsqueda de un producto por código de barras (SPEC 08).
+enum BarcodeLookupState: Equatable {
+    case idle                                      // sin búsqueda en curso ni alerta
+    case searching(barcode: String)                // consulta en curso
+    case notFound(barcode: String)                 // el servicio respondió 404
+    case failed(barcode: String, message: String)  // cualquier otro error
+}
 
 @MainActor
 @Observable
@@ -15,6 +24,11 @@ final class ProductListViewModel {
     var searchText = ""
 
     private(set) var state: LoaderState<[Product]> = .idle
+
+    private(set) var lookupState: BarcodeLookupState = .idle
+
+    /// Producto encontrado por código. La vista navega a su detalle con `.navigationDestination(item:)`.
+    var scannedProduct: Product?
 
     private let dataManager: ProductsDataManagerProtocol
 
@@ -54,5 +68,38 @@ final class ProductListViewModel {
             products.append(product)
         }
         state = .loaded(products)
+    }
+
+    // MARK: - Búsqueda por código de barras (SPEC 08)
+
+    /// Busca el producto en el servicio. Si lo encuentra, lo integra al listado y lo asigna a `scannedProduct`.
+    func lookup(barcode: String) async {
+        let barcode = barcode.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !barcode.isEmpty else { return }
+        if case .searching = lookupState { return }
+
+        lookupState = .searching(barcode: barcode)
+
+        do {
+            let product = try await dataManager.fetchProduct(barcode: barcode)
+            upsert(product)
+            scannedProduct = product
+            lookupState = .idle
+        } catch NetworkError.httpStatus(code: 404, _) {
+            lookupState = .notFound(barcode: barcode)
+        } catch {
+            lookupState = .failed(barcode: barcode, message: error.localizedDescription)
+        }
+    }
+
+    /// Repite la búsqueda con el código de `.failed`. En cualquier otro estado no hace nada.
+    func retryLookup() async {
+        guard case .failed(let barcode, _) = lookupState else { return }
+        lookupState = .idle
+        await lookup(barcode: barcode)
+    }
+
+    func dismissLookup() {
+        lookupState = .idle
     }
 }
