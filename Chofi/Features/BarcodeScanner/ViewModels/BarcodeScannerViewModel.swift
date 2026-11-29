@@ -8,7 +8,7 @@
 import AVFoundation
 
 /// Abstrae el permiso y la disponibilidad de la cámara para poder probar los estados sin hardware.
-protocol CameraAuthorizing {
+protocol CameraAuthorizing: Sendable {
     var status: AVAuthorizationStatus { get }
     var isCameraAvailable: Bool { get }
     func requestAccess() async -> Bool
