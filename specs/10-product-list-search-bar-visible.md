@@ -15,16 +15,22 @@ La causa está en la estructura de vistas actual:
 
 - `MainTabView` → `NavigationStack` → `ProductListView`.
 - `ProductListView` → `TabView` → `content`.
-- `.searchable` se aplica a la `List` dentro de `content` (`ProductListView.swift:149`), es decir, dentro de una pestaña del `TabView`.
+- `.searchable` se aplica a la `List` dentro de `content`, es decir, dentro de una pestaña del `TabView`.
 
-Un `.searchable` dentro de una pestaña no llega a la barra de navegación del `NavigationStack` que envuelve al `TabView`. `.navigationTitle("Productos")` y `.toolbar` sí se ven porque están aplicados al `TabView`.
+Con el `TabView` dentro del `NavigationStack`, iOS no conecta `.searchable` con la barra de navegación. En iOS 27.2 se probó aplicarlo al `TabView` (con y sin condición, envuelto en un `VStack`, con `placement` `.navigationBarDrawer`, `.toolbar` y automático) y con una pestaña `Tab(role: .search)`: en ningún caso aparece el campo de búsqueda. `.navigationTitle("Productos")` y `.toolbar` sí se ven.
+
+La solución es la estructura que pedía SPEC 01: el `TabView` es la raíz y el `NavigationStack` va dentro de la pestaña. Así `.searchable` queda dentro del `NavigationStack` y se muestra.
 
 ## Alcance
 
 **Dentro:**
 
+- Reestructurar la navegación:
+  - `MainTabView` → `TabView` → pestaña "Productos" (ícono `cart`) → `NavigationStack(path:)` → `ProductListView`;
+  - `ProductListView` deja de tener `TabView`. Su raíz es `content`, con el `.task` y los modificadores que hoy tiene el `TabView`.
+- Ocultar la barra de pestañas en `ProductDetailView` con `.toolbar(.hidden, for: .tabBar)`. Aplica a los dos caminos al detalle: tocar una fila y encontrar un producto por código de barras.
 - Quitar `.searchable` de la `List` en `content`.
-- Aplicar `.searchable(text:placement:prompt:)` al `TabView` de `ProductListView`, junto a `.navigationTitle` y `.toolbar`:
+- Aplicar `.searchable(text:placement:prompt:)` a la raíz de `ProductListView`, junto a `.navigationTitle` y `.toolbar`:
   - `placement: .navigationBarDrawer(displayMode: .always)`: la barra queda fija y no se esconde al hacer scroll;
   - `prompt: "Buscar por nombre"`, el mismo de hoy.
 - Aplicar ese `.searchable` solo cuando `viewModel.state` es `.loaded`. Mientras carga o con error, la barra no se muestra.
@@ -34,7 +40,8 @@ Un `.searchable` dentro de una pestaña no llega a la barra de navegación del `
 
 **Fuera de alcance (para futuras specs):**
 
-- Cambiar la estructura de navegación. Se mantiene la actual: `MainTabView` → `NavigationStack` → `ProductListView` → `TabView`.
+- Otras pestañas o una pestaña de búsqueda (`Tab(role: .search)`).
+- Usar `path` de `MainTabView` para navegar por código. Se conserva como está.
 - Estado de catálogo vacío (el servicio devuelve 0 productos con búsqueda vacía). La lista sigue quedando vacía.
 - Buscar por otros campos (código de barras, marca) o en el servidor (`GET /product/search`).
 - Sugerencias, historial de búsqueda o scopes.
@@ -62,7 +69,7 @@ var hasNoSearchResults: Bool {
 
 ## Plan de implementación
 
-1. Agregar `hasNoSearchResults` a `Chofi/Features/ProductList/ViewModels/ProductListViewModel.swift`, junto a `filteredProducts`. Pruebas nuevas en `ChofiTests/ProductListViewModelTests.swift`, en la sección "Filtrado sobre lo cargado":
+1. Agregar `hasNoSearchResults` a `Chofi/Features/ProductList/ViewModels/ProductListViewModel.swift`, junto a `filteredProducts`. Pruebas nuevas en `ChofiTests/ProductListViewModelTests.swift`:
    - búsqueda vacía → `false`;
    - solo espacios → `false`;
    - "arroz" (hay coincidencia) → `false`;
@@ -70,8 +77,12 @@ var hasNoSearchResults: Bool {
 2. En `Chofi/Features/ProductList/Views/ProductListView.swift`:
    - quitar `.searchable` de la `List` del caso `.loaded`;
    - en el caso `.loaded`, mostrar `ContentUnavailableView.search(text: viewModel.searchText)` si `viewModel.hasNoSearchResults`, y la `List` en caso contrario.
-3. En el mismo archivo, aplicar `.searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar por nombre")` al `TabView` solo si `viewModel.state` es `.loaded`. Se hace con un modificador o un `@ViewBuilder` privado en el mismo archivo. `body` necesita `@Bindable var viewModel = viewModel` para el binding, igual que `content`.
-4. Compilar y correr en simulador. Verificar los criterios de aceptación.
+3. En el mismo archivo, aplicar `.searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar por nombre")` solo si `viewModel.state` es `.loaded`, con un `@ViewBuilder` privado (`productSearch(text:isEnabled:)`). `body` necesita `@Bindable var viewModel = viewModel` para el binding.
+4. Reestructurar la navegación:
+   - `Chofi/Shared/Views/MainTabView.swift`: `TabView` con una pestaña que contiene `NavigationStack(path: $path) { ProductListView() }` y `.tabItem { Label("Productos", systemImage: "cart") }`;
+   - `ProductListView.swift`: quitar el `TabView` y su `.tabItem`. `content` con su `.task` pasa a ser la raíz de `body`, y conserva el resto de modificadores en el mismo orden;
+   - `Chofi/Features/ProductDetail/Views/ProductDetailView.swift`: agregar `.toolbar(.hidden, for: .tabBar)`.
+5. Compilar y correr en simulador. Verificar los criterios de aceptación.
 
 Cada paso deja el proyecto compilando.
 
@@ -90,19 +101,24 @@ Cada paso deja el proyecto compilando.
 - [ ] Borrar el texto restaura la lista completa.
 - [ ] Escribir solo espacios muestra la lista completa, no "sin resultados".
 - [ ] Al tocar un producto filtrado se abre su detalle, y al volver la búsqueda conserva su texto.
-- [ ] Los botones de escáner y "+" siguen en la barra de navegación.
-- [ ] Al abrir el listado se piden los productos una sola vez (el `TabView` se recrea al pasar a `.loaded`, y el `.task` no vuelve a pedir).
+- [ ] En el listado se ve la barra de pestañas con la pestaña "Productos".
+- [ ] En el detalle (desde una fila o desde el escáner) la barra de pestañas no se ve, y reaparece al volver al listado.
+- [ ] Los botones de escáner y "+" siguen en la barra de navegación del listado, y "Editar" en la del detalle.
+- [ ] Al abrir el listado se piden los productos una sola vez.
 - [ ] Las pruebas de `hasNoSearchResults` y las de SPEC 01 pasan con `Cmd+U`.
 
 ---
 
 ## Decisiones tomadas y descartadas
 
-- **Sí:** mover `.searchable` al `TabView`. Es el cambio más chico que pone la barra en la barra de navegación del `NavigationStack` de `MainTabView`, sin tocar la estructura de navegación.
-- **Sí:** la estructura de navegación actual (`NavigationStack` envolviendo al `TabView`) es la definitiva. Reemplaza la decisión de SPEC 01 de poner un `NavigationStack` dentro de cada pestaña. Que la barra de pestañas se esconda al hacer push al detalle es el comportamiento aceptado.
+- **Sí:** `TabView` como raíz en `MainTabView` y `NavigationStack` dentro de la pestaña, como pedía SPEC 01. Es la única estructura probada en la que `.searchable` se muestra.
+- **No:** mantener el `NavigationStack` envolviendo al `TabView` (decisión inicial de esta spec, reemplazada el 2026-11-28 tras probarla en iOS 27.2). Con esa estructura, `.searchable` no aparece en ninguna colocación.
+- **No:** pestaña de búsqueda con `Tab(role: .search)`. Con la estructura anterior el botón aparecía, pero sin campo de búsqueda, y además es API de iOS 18 con target 17.0.
+- **No:** barra de búsqueda propia con `TextField`. Funcionaría con cualquier estructura, pero el usuario prefirió el `.searchable` nativo.
+- **Sí:** ocultar la barra de pestañas en el detalle con `.toolbar(.hidden, for: .tabBar)`. El usuario lo pidió. Reemplaza el criterio de SPEC 01 "La barra de pestañas sigue visible en el detalle".
+- **Sí:** el `.disabled` y el overlay de búsqueda por código quedan sobre el contenido del listado, no sobre la barra de pestañas. Con una sola pestaña no hay a dónde cambiar.
 - **Sí:** `.navigationBarDrawer(displayMode: .always)`. El usuario quiere la barra siempre visible. **No:** el comportamiento nativo, que la esconde al hacer scroll.
-- **Sí:** barra solo con `.loaded`, como hoy. Mientras carga o con error no hay nada que filtrar.
-- **Sí:** aplicar `.searchable` con una condición, aunque eso recrea el `TabView` al pasar a `.loaded`. El `.task` ya revisa `.idle` y no vuelve a pedir datos. **No:** aplicarlo siempre, porque la barra saldría durante la carga y el error.
+- **Sí:** barra solo con `.loaded`, como hoy. Mientras carga o con error no hay nada que filtrar. Aplicarla con una condición recrea la vista al pasar a `.loaded`; el `.task` ya revisa `.idle` y no vuelve a pedir datos.
 - **Sí:** `ContentUnavailableView.search(text:)`, la vista nativa de iOS 17. El target es iOS 17.0.
 - **Sí:** la regla "sin resultados" en el ViewModel (`hasNoSearchResults`), para probarla con pruebas unitarias.
 - **No:** pruebas de UI. La visibilidad de la barra se verifica a mano en simulador.
@@ -113,6 +129,6 @@ Cada paso deja el proyecto compilando.
 
 | Riesgo | Mitigación |
 | --- | --- |
-| Al recrearse el `TabView` en `.loaded`, el `.task` vuelve a correr | El `.task` ya sale si el estado no es `.idle`. El criterio de "una sola petición" lo comprueba. |
-| Con el `TabView` dentro del `NavigationStack`, `.searchable` podría seguir sin verse en alguna versión de iOS | Se verifica en simulador sin cambiar la estructura de navegación. Si no se ve, se revisa la colocación de `.searchable` sobre el `TabView`. |
+| Al recrearse la vista en `.loaded`, el `.task` vuelve a correr | El `.task` ya sale si el estado no es `.idle`. El criterio de "una sola petición" lo comprueba. |
+| `.navigationDestination(item:)` del escáner y `.navigationDestination(for:)` dejan de funcionar al mover el `NavigationStack` | Siguen en `ProductListView`, que sigue siendo la raíz del `NavigationStack`. Lo comprueba el criterio del detalle desde fila y desde escáner. |
 | `hasNoSearchResults` repite el `trimmingCharacters` de `filteredProducts` | Es una línea. Si cambia la regla de recorte, se cambian las dos en el mismo commit. |

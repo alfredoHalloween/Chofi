@@ -26,16 +26,11 @@ struct ProductListView: View {
     var body: some View {
         @Bindable var viewModel = viewModel
 
-        TabView {
-            content
-                .task {
-                    // Solo la primera vez: al volver del detalle el .task corre de nuevo.
-                    guard case .idle = viewModel.state else { return }
-                    await viewModel.fetchProducts()
-                }
-                .tabItem {
-                    Label("Productos", systemImage: "cart")
-                }
+        content
+        .task {
+            // Solo la primera vez: al volver del detalle el .task corre de nuevo.
+            guard case .idle = viewModel.state else { return }
+            await viewModel.fetchProducts()
         }
         .disabled(isLookingUp)
         .overlay {
@@ -49,7 +44,7 @@ struct ProductListView: View {
             }
         }
         .navigationTitle("Productos")
-        // Va en el TabView: dentro de la pestaña no llega a la barra de navegación (SPEC 10).
+        // Va en la raíz del NavigationStack para que se muestre en la barra de navegación (SPEC 10).
         .productSearch(text: $viewModel.searchText, isEnabled: isLoaded)
         .toolbar {
             // upsert solo actúa sobre una lista cargada.
