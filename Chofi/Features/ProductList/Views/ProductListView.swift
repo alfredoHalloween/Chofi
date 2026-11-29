@@ -140,13 +140,16 @@ struct ProductListView: View {
         case .idle, .loading:
             ProgressView()
         case .loaded:
-            List(viewModel.filteredProducts) { product in
-                NavigationLink(value: product) {
-                    ProductRowView(product: product)
+            if viewModel.hasNoSearchResults {
+                ContentUnavailableView.search(text: viewModel.searchText)
+            } else {
+                List(viewModel.filteredProducts) { product in
+                    NavigationLink(value: product) {
+                        ProductRowView(product: product)
+                    }
                 }
+                .listStyle(.plain)
             }
-            .listStyle(.plain)
-            .searchable(text: $viewModel.searchText, prompt: "Buscar por nombre")
         case .error(let message):
             ContentUnavailableView {
                 Label("No se pudieron cargar los productos", systemImage: "wifi.exclamationmark")
