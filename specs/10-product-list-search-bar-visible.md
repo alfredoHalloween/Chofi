@@ -1,6 +1,6 @@
 # SPEC 10 — Barra de búsqueda visible en el listado de productos
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 03
 > **Date:** 2026-11-28
 > **Objective:** Hacer que la barra de búsqueda por nombre se vea fija en el listado de productos cuando la lista está cargada, y mostrar un estado "sin resultados" cuando el filtro no encuentra nada.
@@ -90,22 +90,22 @@ Cada paso deja el proyecto compilando.
 
 ## Criterios de aceptación
 
-- [ ] El proyecto compila sin errores ni warnings nuevos.
-- [ ] Al cargar el listado se ve la barra de búsqueda bajo el título "Productos", con el texto "Buscar por nombre".
-- [ ] La barra sigue visible al hacer scroll hacia abajo en la lista.
-- [ ] Mientras carga (`ProgressView`) no se ve la barra.
-- [ ] En el estado de error ("No se pudieron cargar los productos") no se ve la barra.
-- [ ] Al pasar de error a cargado con "Reintentar", aparece la barra.
-- [ ] Escribir "arroz" en la barra deja solo los productos cuyo nombre contiene "arroz".
-- [ ] Escribir un texto sin coincidencias (p. ej. "zzzz") muestra `ContentUnavailableView.search` con ese texto.
-- [ ] Borrar el texto restaura la lista completa.
-- [ ] Escribir solo espacios muestra la lista completa, no "sin resultados".
-- [ ] Al tocar un producto filtrado se abre su detalle, y al volver la búsqueda conserva su texto.
-- [ ] En el listado se ve la barra de pestañas con la pestaña "Productos".
-- [ ] En el detalle (desde una fila o desde el escáner) la barra de pestañas no se ve, y reaparece al volver al listado.
-- [ ] Los botones de escáner y "+" siguen en la barra de navegación del listado, y "Editar" en la del detalle.
-- [ ] Al abrir el listado se piden los productos una sola vez.
-- [ ] Las pruebas de `hasNoSearchResults` y las de SPEC 01 pasan con `Cmd+U`.
+- [x] El proyecto compila sin errores ni warnings nuevos.
+- [x] Al cargar el listado se ve la barra de búsqueda bajo el título "Productos", con el texto "Buscar por nombre".
+- [x] La barra sigue visible al hacer scroll hacia abajo en la lista.
+- [x] Mientras carga (`ProgressView`) no se ve la barra.
+- [x] En el estado de error ("No se pudieron cargar los productos") no se ve la barra.
+- [x] Al pasar de error a cargado con "Reintentar", aparece la barra.
+- [x] Escribir "arroz" en la barra deja solo los productos cuyo nombre contiene "arroz".
+- [x] Escribir un texto sin coincidencias (p. ej. "zzzz") muestra `ContentUnavailableView.search` con ese texto.
+- [x] Borrar el texto restaura la lista completa.
+- [x] Escribir solo espacios muestra la lista completa, no "sin resultados".
+- [x] Al tocar un producto filtrado se abre su detalle, y al volver la búsqueda conserva su texto.
+- [x] En el listado se ve la barra de pestañas con la pestaña "Productos".
+- [x] En el detalle (desde una fila o desde el escáner) la barra de pestañas no se ve, y reaparece al volver al listado.
+- [x] Los botones de escáner y "+" siguen en la barra de navegación del listado, y "Editar" en la del detalle.
+- [x] Al abrir el listado se piden los productos una sola vez.
+- [x] Las pruebas de `hasNoSearchResults` y las de SPEC 01 pasan con `Cmd+U`.
 
 ---
 
