@@ -49,6 +49,12 @@ final class ProductListViewModel {
         }
     }
 
+    /// `true` cuando hay texto de búsqueda (sin contar espacios) y ningún producto cargado coincide.
+    var hasNoSearchResults: Bool {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !query.isEmpty && filteredProducts.isEmpty
+    }
+
     func fetchProducts() async {
         guard !state.isLoading else { return }
 

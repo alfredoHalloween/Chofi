@@ -206,6 +206,35 @@ final class ProductListViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.filteredProducts.isEmpty)
     }
 
+    // MARK: - Sin resultados (SPEC 10)
+
+    func testEmptySearchHasResults() async {
+        let viewModel = await makeLoadedViewModel()
+
+        XCTAssertFalse(viewModel.hasNoSearchResults)
+    }
+
+    func testWhitespaceSearchHasResults() async {
+        let viewModel = await makeLoadedViewModel()
+        viewModel.searchText = "   "
+
+        XCTAssertFalse(viewModel.hasNoSearchResults)
+    }
+
+    func testMatchingSearchHasResults() async {
+        let viewModel = await makeLoadedViewModel()
+        viewModel.searchText = "arroz"
+
+        XCTAssertFalse(viewModel.hasNoSearchResults)
+    }
+
+    func testSearchWithoutMatchesHasNoResults() async {
+        let viewModel = await makeLoadedViewModel()
+        viewModel.searchText = "zzzz"
+
+        XCTAssertTrue(viewModel.hasNoSearchResults)
+    }
+
     // MARK: - Búsqueda por código de barras (SPEC 08)
 
     private func makeLoadedViewModel(
