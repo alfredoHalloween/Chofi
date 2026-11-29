@@ -54,7 +54,7 @@ struct BarcodeScannerView: View {
         .task {
             await viewModel.start()
         }
-        .onChange(of: viewModel.scannedCode) { code in
+        .onChange(of: viewModel.scannedCode) { _, code in
             guard let code else { return }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             scannedCode = code
