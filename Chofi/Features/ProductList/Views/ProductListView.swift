@@ -18,7 +18,14 @@ struct ProductListView: View {
         return false
     }
 
+    private var isLoaded: Bool {
+        if case .loaded = viewModel.state { return true }
+        return false
+    }
+
     var body: some View {
+        @Bindable var viewModel = viewModel
+
         TabView {
             content
                 .task {
@@ -42,6 +49,8 @@ struct ProductListView: View {
             }
         }
         .navigationTitle("Productos")
+        // Va en el TabView: dentro de la pestaña no llega a la barra de navegación (SPEC 10).
+        .productSearch(text: $viewModel.searchText, isEnabled: isLoaded)
         .toolbar {
             // upsert solo actúa sobre una lista cargada.
             if case .loaded = viewModel.state {
@@ -163,6 +172,18 @@ struct ProductListView: View {
                 }
                 .buttonStyle(.borderedProminent)
             }
+        }
+    }
+}
+
+private extension View {
+    /// Aplica la búsqueda por nombre solo cuando `isEnabled` es `true`.
+    @ViewBuilder
+    func productSearch(text: Binding<String>, isEnabled: Bool) -> some View {
+        if isEnabled {
+            searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar por nombre")
+        } else {
+            self
         }
     }
 }
