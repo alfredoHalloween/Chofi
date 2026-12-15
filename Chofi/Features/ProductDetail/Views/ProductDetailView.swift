@@ -12,11 +12,25 @@ struct ProductDetailView: View {
     @State private var product: Product
     @State private var isEditing = false
 
-    private let onProductSaved: (Product) -> Void
+    // Eliminación (SPEC 11)
+    /// Producto que espera confirmación en la alerta de eliminar.
+    @State private var productPendingDeletion: Product?
+    @State private var isDeleting = false
+    @State private var deletionError: String?
+    @State private var isShowingDeleted = false
 
-    init(product: Product, onProductSaved: @escaping (Product) -> Void = { _ in }) {
+    @Environment(\.dismiss) private var dismiss
+
+    private let onProductSaved: (Product) -> Void
+    /// Elimina el producto en el servicio. El listado pasa `ProductListViewModel.deleteProduct`.
+    private let onDelete: (Product) async throws -> Void
+
+    init(product: Product,
+         onProductSaved: @escaping (Product) -> Void = { _ in },
+         onDelete: @escaping (Product) async throws -> Void = { _ in }) {
         _product = State(initialValue: product)
         self.onProductSaved = onProductSaved
+        self.onDelete = onDelete
     }
 
     var body: some View {
@@ -38,6 +52,12 @@ struct ProductDetailView: View {
                 .foregroundColor(.secondary)
 
             Spacer()
+
+            Button("Eliminar producto", role: .destructive) {
+                productPendingDeletion = product
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
         }
         .padding()
         .navigationTitle(product.name)
@@ -50,11 +70,49 @@ struct ProductDetailView: View {
                 }
             }
         }
+        // Después de .toolbar para que "Editar" también quede deshabilitado.
+        .loadingOverlay(isPresented: isDeleting)
+        // .disabled no afecta el botón "atrás" de la barra de navegación.
+        .navigationBarBackButtonHidden(isDeleting)
         .sheet(isPresented: $isEditing) {
             ProductFormView(mode: .edit(product)) { saved in
                 product = saved
                 onProductSaved(saved)
             }
+        }
+        .deleteProductConfirmation(for: $productPendingDeletion) { _ in
+            deleteProduct()
+        }
+        .alert("Producto eliminado", isPresented: $isShowingDeleted) {
+            Button("Aceptar") {
+                dismiss()
+            }
+        } message: {
+            Text("Se eliminó «\(product.name)».")
+        }
+        .retryAlert(
+            "No se pudo eliminar el producto",
+            message: deletionError,
+            onRetry: deleteProduct,
+            onDismiss: { deletionError = nil }
+        )
+    }
+
+    // MARK: - Eliminación (SPEC 11)
+
+    private func deleteProduct() {
+        guard !isDeleting else { return }
+        isDeleting = true
+        deletionError = nil
+
+        Task {
+            do {
+                try await onDelete(product)
+                isShowingDeleted = true
+            } catch {
+                deletionError = error.localizedDescription
+            }
+            isDeleting = false
         }
     }
 }

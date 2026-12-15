@@ -184,6 +184,8 @@ private struct PreviewProductsDataManager: ProductsDataManagerProtocol {
         return Product(id: id, name: request.name, price: request.price, barcode: request.barcode,
                        brand: Brand(id: request.brandId, name: "Marca \(request.brandId)"))
     }
+
+    func deleteProduct(id: Int) async throws {}
 }
 
 #Preview("Nuevo producto") {

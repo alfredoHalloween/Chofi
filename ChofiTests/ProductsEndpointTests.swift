@@ -41,4 +41,12 @@ final class ProductsEndpointTests: XCTestCase {
         XCTAssertEqual(endpoint.method, .get)
         XCTAssertNil(endpoint.body)
     }
+
+    func testDeleteIsDeleteProductWithId() {
+        let endpoint = ProductsEndpoint.delete(id: 7)
+
+        XCTAssertEqual(endpoint.path, "/product/7")
+        XCTAssertEqual(endpoint.method, .delete)
+        XCTAssertNil(endpoint.body)
+    }
 }

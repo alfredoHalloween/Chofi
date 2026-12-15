@@ -26,6 +26,7 @@
 		9462066A5FC3C48D7601B61A /* BarcodeScannerViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95184C43927C5FE0D2A3A81E /* BarcodeScannerViewModelTests.swift */; };
 		9D6FBA814B57568A92CBA932 /* Product+Samples.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6934ACD5470F3AB09543F00 /* Product+Samples.swift */; };
 		B3E4BEB633BE476A9F349DC5 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550638DCFC7FE3A2548082A9 /* MainTabView.swift */; };
+		A1C0DE0011AA22BB33CC44DD /* View+Modals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */; };
 		C40F1A00000000C0FFEE0020 /* BarcodeCaptureSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40F1A00000000C0FFEE0021 /* BarcodeCaptureSession.swift */; };
 		C21844F3D5999501ABDF0B8D /* BarcodeCaptureViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 609219A3AF83237E1AC833CB /* BarcodeCaptureViewController.swift */; };
 		C712D36FD3E88B4E123D46BD /* ProductRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8424EAE36BDE7C5D22A63E2 /* ProductRowView.swift */; };
@@ -86,6 +87,7 @@
 		301A5AA957B79CC7EE1DBACC /* ProductListViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProductListViewModel.swift; sourceTree = "<group>"; };
 		517EC9920B9134D14E8074BA /* BarcodeScannerViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BarcodeScannerViewModel.swift; sourceTree = "<group>"; };
 		550638DCFC7FE3A2548082A9 /* MainTabView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "View+Modals.swift"; sourceTree = "<group>"; };
 		5E6405CC72A9348CBDCADE4F /* ProductDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProductDetailView.swift; sourceTree = "<group>"; };
 		C40F1A00000000C0FFEE0021 /* BarcodeCaptureSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BarcodeCaptureSession.swift; sourceTree = "<group>"; };
 		609219A3AF83237E1AC833CB /* BarcodeCaptureViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BarcodeCaptureViewController.swift; sourceTree = "<group>"; };
@@ -369,6 +371,7 @@
 			isa = PBXGroup;
 			children = (
 				550638DCFC7FE3A2548082A9 /* MainTabView.swift */,
+				A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -596,6 +599,7 @@
 				C40F1A00000000C0FFEE0020 /* BarcodeCaptureSession.swift in Sources */,
 				42343C46D0D711E803BE1D27 /* ProductListView.swift in Sources */,
 				B3E4BEB633BE476A9F349DC5 /* MainTabView.swift in Sources */,
+				A1C0DE0011AA22BB33CC44DD /* View+Modals.swift in Sources */,
 				8D30931DD5BDFC947F477C62 /* LoaderState.swift in Sources */,
 				E91174D61006CA855AF3889C /* Brand.swift in Sources */,
 				4BE4675C7FD4A04F7FFFBB07 /* ProductFormView.swift in Sources */,

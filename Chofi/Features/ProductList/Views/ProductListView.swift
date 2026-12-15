@@ -12,10 +12,22 @@ struct ProductListView: View {
     @State private var isCreatingProduct = false
     @State private var isScanning = false
     @State private var scannedCode: String?
+    /// Producto que espera confirmación en la alerta de eliminar (SPEC 11).
+    @State private var productPendingDeletion: Product?
 
     private var isLookingUp: Bool {
         if case .searching = viewModel.lookupState { return true }
         return false
+    }
+
+    private var isDeleting: Bool {
+        if case .deleting = viewModel.deletionState { return true }
+        return false
+    }
+
+    /// Búsqueda por código o eliminación en curso: se muestra el overlay y el listado no responde.
+    private var isBusy: Bool {
+        isLookingUp || isDeleting
     }
 
     private var isLoaded: Bool {
@@ -32,17 +44,7 @@ struct ProductListView: View {
             guard case .idle = viewModel.state else { return }
             await viewModel.fetchProducts()
         }
-        .disabled(isLookingUp)
-        .overlay {
-            if isLookingUp {
-                ZStack {
-                    Color.black.opacity(0.2)
-                        .ignoresSafeArea()
-                    ProgressView()
-                        .controlSize(.large)
-                }
-            }
-        }
+        .loadingOverlay(isPresented: isBusy)
         .navigationTitle("Productos")
         // Va en la raíz del NavigationStack para que se muestre en la barra de navegación (SPEC 10).
         .productSearch(text: $viewModel.searchText, isEnabled: isLoaded)
@@ -83,21 +85,26 @@ struct ProductListView: View {
         } message: { barcode in
             Text("No hay ningún producto con el código \(barcode).")
         }
-        .alert("No se pudo buscar el producto", isPresented: isShowingLookupError, presenting: lookupErrorMessage) { _ in
-            Button("Reintentar") {
-                Task { await viewModel.retryLookup() }
-            }
-            Button("Cerrar", role: .cancel) {
-                viewModel.dismissLookup()
-            }
-        } message: { message in
-            Text(message)
+        .retryAlert(
+            "No se pudo buscar el producto",
+            message: lookupErrorMessage,
+            onRetry: { Task { await viewModel.retryLookup() } },
+            onDismiss: viewModel.dismissLookup
+        )
+        .deleteProductConfirmation(for: $productPendingDeletion) { product in
+            Task { await viewModel.confirmDeletion(of: product) }
         }
+        .retryAlert(
+            "No se pudo eliminar el producto",
+            message: deletionErrorMessage,
+            onRetry: { Task { await viewModel.retryDeletion() } },
+            onDismiss: viewModel.dismissDeletion
+        )
         .navigationDestination(for: Product.self) { product in
-            ProductDetailView(product: product, onProductSaved: viewModel.upsert)
+            ProductDetailView(product: product, onProductSaved: viewModel.upsert, onDelete: viewModel.deleteProduct)
         }
         .navigationDestination(item: $viewModel.scannedProduct) { product in
-            ProductDetailView(product: product, onProductSaved: viewModel.upsert)
+            ProductDetailView(product: product, onProductSaved: viewModel.upsert, onDelete: viewModel.deleteProduct)
         }
     }
 
@@ -129,11 +136,11 @@ struct ProductListView: View {
         )
     }
 
-    private var isShowingLookupError: Binding<Bool> {
-        Binding(
-            get: { lookupErrorMessage != nil },
-            set: { if !$0, lookupErrorMessage != nil { viewModel.dismissLookup() } }
-        )
+    // MARK: - Eliminación (SPEC 11)
+
+    private var deletionErrorMessage: String? {
+        if case .failed(_, let message) = viewModel.deletionState { return message }
+        return nil
     }
 
     @ViewBuilder
@@ -150,6 +157,15 @@ struct ProductListView: View {
                 List(viewModel.filteredProducts) { product in
                     NavigationLink(value: product) {
                         ProductRowView(product: product)
+                    }
+                    // Sin role: .destructive, que quitaría la fila antes de confirmar (SPEC 11).
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button {
+                            productPendingDeletion = product
+                        } label: {
+                            Label("Eliminar", systemImage: "trash")
+                        }
+                        .tint(.red)
                     }
                 }
                 .listStyle(.plain)
