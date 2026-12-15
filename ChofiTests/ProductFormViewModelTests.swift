@@ -42,6 +42,10 @@ private final class FakeProductFormDataManager: ProductsDataManagerProtocol {
         return try await respond()
     }
 
+    func deleteProduct(id: Int) async throws {
+        fatalError("No se usa en ProductFormViewModelTests")
+    }
+
     func release() {
         pending?.resume()
         pending = nil

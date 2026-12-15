@@ -13,6 +13,7 @@ enum ProductsEndpoint: Endpoint {
     case create(ProductRequest)                    // POST /product
     case update(id: Int, request: ProductRequest)  // PUT  /product/{id}
     case byBarcode(String)                         // GET  /product/barcode/{barcode}
+    case delete(id: Int)                           // DELETE /product/{id}
 
     var baseURL: String {
         APIConfig.baseURL
@@ -24,6 +25,7 @@ enum ProductsEndpoint: Endpoint {
         case .create: return "/product"
         case .update(let id, _): return "/product/\(id)"
         case .byBarcode(let barcode): return "/product/barcode/\(barcode)"
+        case .delete(let id): return "/product/\(id)"
         }
     }
 
@@ -33,12 +35,13 @@ enum ProductsEndpoint: Endpoint {
         case .create: return .post
         case .update: return .put
         case .byBarcode: return .get
+        case .delete: return .delete
         }
     }
 
     var body: (any Encodable)? {
         switch self {
-        case .products, .byBarcode: return nil
+        case .products, .byBarcode, .delete: return nil
         case .create(let request), .update(_, let request): return request
         }
     }

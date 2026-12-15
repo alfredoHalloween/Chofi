@@ -12,6 +12,7 @@ protocol ProductsDataManagerProtocol {
     func fetchProduct(barcode: String) async throws -> Product
     func createProduct(_ request: ProductRequest) async throws -> Product
     func updateProduct(id: Int, _ request: ProductRequest) async throws -> Product
+    func deleteProduct(id: Int) async throws
 }
 
 final class ProductsDataManager: ProductsDataManagerProtocol {
@@ -36,5 +37,10 @@ final class ProductsDataManager: ProductsDataManagerProtocol {
 
     func updateProduct(id: Int, _ request: ProductRequest) async throws -> Product {
         return try await client.request(ProductsEndpoint.update(id: id, request: request))
+    }
+
+    /// El servicio responde 204 sin cuerpo, así que no se decodifica nada.
+    func deleteProduct(id: Int) async throws {
+        try await client.request(ProductsEndpoint.delete(id: id))
     }
 }
