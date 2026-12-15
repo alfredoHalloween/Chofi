@@ -27,16 +27,17 @@ extension View {
             }
     }
 
-    /// Diálogo "¿Eliminar «{nombre}»?" con "Eliminar" (destructivo) y "Cancelar".
+    /// Alerta "¿Eliminar «{nombre}»?" con "Eliminar" (destructivo) y "Cancelar".
     /// Se muestra mientras `product` no es `nil` y lo vuelve `nil` al cerrarse.
+    /// Es una alerta y no un `confirmationDialog`: en iPad el diálogo se vuelve un popover anclado a la
+    /// vista que lo presenta, sin "Cancelar", y en el detalle no cabía.
     func deleteProductConfirmation(for product: Binding<Product?>, onConfirm: @escaping (Product) -> Void) -> some View {
-        confirmationDialog(
+        alert(
             "¿Eliminar «\(product.wrappedValue?.name ?? "")»?",
             isPresented: Binding(
                 get: { product.wrappedValue != nil },
                 set: { if !$0 { product.wrappedValue = nil } }
             ),
-            titleVisibility: .visible,
             presenting: product.wrappedValue
         ) { pending in
             Button("Eliminar", role: .destructive) {

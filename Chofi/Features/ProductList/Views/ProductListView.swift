@@ -12,7 +12,7 @@ struct ProductListView: View {
     @State private var isCreatingProduct = false
     @State private var isScanning = false
     @State private var scannedCode: String?
-    /// Producto que espera confirmación en el diálogo de eliminar (SPEC 11).
+    /// Producto que espera confirmación en la alerta de eliminar (SPEC 11).
     @State private var productPendingDeletion: Product?
 
     private var isLookingUp: Bool {
@@ -101,10 +101,10 @@ struct ProductListView: View {
             onDismiss: viewModel.dismissDeletion
         )
         .navigationDestination(for: Product.self) { product in
-            ProductDetailView(product: product, onProductSaved: viewModel.upsert)
+            ProductDetailView(product: product, onProductSaved: viewModel.upsert, onDelete: viewModel.deleteProduct)
         }
         .navigationDestination(item: $viewModel.scannedProduct) { product in
-            ProductDetailView(product: product, onProductSaved: viewModel.upsert)
+            ProductDetailView(product: product, onProductSaved: viewModel.upsert, onDelete: viewModel.deleteProduct)
         }
     }
 

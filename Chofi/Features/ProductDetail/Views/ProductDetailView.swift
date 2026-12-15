@@ -13,7 +13,7 @@ struct ProductDetailView: View {
     @State private var isEditing = false
 
     // Eliminación (SPEC 11)
-    /// Producto que espera confirmación en el diálogo de eliminar.
+    /// Producto que espera confirmación en la alerta de eliminar.
     @State private var productPendingDeletion: Product?
     @State private var isDeleting = false
     @State private var deletionError: String?
