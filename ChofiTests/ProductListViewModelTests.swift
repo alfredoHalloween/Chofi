@@ -380,4 +380,120 @@ final class ProductListViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.lookupState, .idle)
     }
+
+    // MARK: - Eliminación (SPEC 11)
+
+    private func makeLoadedViewModel(
+        deleteResult: Result<Void, Error>
+    ) async -> (ProductListViewModel, FakeProductsDataManager) {
+        let dataManager = FakeProductsDataManager()
+        dataManager.deleteResult = deleteResult
+        let viewModel = ProductListViewModel(dataManager: dataManager)
+        await viewModel.fetchProducts()
+        return (viewModel, dataManager)
+    }
+
+    func testInitialDeletionStateIsIdle() {
+        let viewModel = ProductListViewModel(dataManager: FakeProductsDataManager())
+
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
+
+    func testConfirmDeletionRemovesProductFromStateAndFilteredProducts() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(deleteResult: .success(()))
+        let arroz = Product.samples[0]
+        viewModel.searchText = "arroz"
+
+        await viewModel.confirmDeletion(of: arroz)
+
+        XCTAssertEqual(dataManager.deletedIds, [arroz.id])
+        XCTAssertEqual(viewModel.state.data, Array(Product.samples.dropFirst()))
+        XCTAssertTrue(viewModel.filteredProducts.isEmpty)
+        XCTAssertTrue(viewModel.hasNoSearchResults)
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
+
+    func testConfirmDeletionWithErrorKeepsProductAndSetsFailed() async {
+        let (viewModel, _) = await makeLoadedViewModel(deleteResult: .failure(FakeError()))
+        let arroz = Product.samples[0]
+
+        await viewModel.confirmDeletion(of: arroz)
+
+        XCTAssertEqual(viewModel.state.data, Product.samples)
+        XCTAssertEqual(viewModel.deletionState, .failed(arroz, message: "Sin conexión"))
+    }
+
+    func testRetryDeletionRepeatsWithSameProduct() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(deleteResult: .failure(FakeError()))
+        let arroz = Product.samples[0]
+        await viewModel.confirmDeletion(of: arroz)
+
+        dataManager.deleteResult = .success(())
+        await viewModel.retryDeletion()
+
+        XCTAssertEqual(dataManager.deletedIds, [arroz.id, arroz.id])
+        XCTAssertEqual(viewModel.state.data, Array(Product.samples.dropFirst()))
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
+
+    /// La alerta llama a `dismissDeletion()` al cerrarse, antes de que corra el `Task` de "Reintentar".
+    func testRetryDeletionAfterDismissStillRepeatsWithSameProduct() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(deleteResult: .failure(FakeError()))
+        let arroz = Product.samples[0]
+        await viewModel.confirmDeletion(of: arroz)
+
+        viewModel.dismissDeletion()
+        dataManager.deleteResult = .success(())
+        await viewModel.retryDeletion()
+
+        XCTAssertEqual(dataManager.deletedIds, [arroz.id, arroz.id])
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
+
+    func testRetryDeletionWithoutFailureDoesNothing() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(deleteResult: .success(()))
+
+        await viewModel.retryDeletion()
+
+        XCTAssertTrue(dataManager.deletedIds.isEmpty)
+    }
+
+    func testSecondConfirmDeletionWhileDeletingDoesNotCallDataManagerAgain() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(deleteResult: .success(()))
+        dataManager.holdsResponse = true
+        let arroz = Product.samples[0]
+
+        let firstDeletion = Task { await viewModel.confirmDeletion(of: arroz) }
+        while dataManager.deletedIds.isEmpty { await Task.yield() }
+        XCTAssertEqual(viewModel.deletionState, .deleting(arroz))
+
+        await viewModel.confirmDeletion(of: Product.samples[1])
+        XCTAssertEqual(dataManager.deletedIds, [arroz.id])
+
+        dataManager.release()
+        await firstDeletion.value
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
+
+    func testDeleteProductWithErrorThrowsAndKeepsState() async {
+        let (viewModel, _) = await makeLoadedViewModel(deleteResult: .failure(FakeError()))
+
+        do {
+            try await viewModel.deleteProduct(Product.samples[0])
+            XCTFail("Se esperaba un error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "Sin conexión")
+        }
+        XCTAssertEqual(viewModel.state.data, Product.samples)
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
+
+    func testDismissDeletionReturnsToIdle() async {
+        let (viewModel, _) = await makeLoadedViewModel(deleteResult: .failure(FakeError()))
+        await viewModel.confirmDeletion(of: Product.samples[0])
+
+        viewModel.dismissDeletion()
+
+        XCTAssertEqual(viewModel.deletionState, .idle)
+    }
 }
