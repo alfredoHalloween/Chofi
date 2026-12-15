@@ -1,6 +1,6 @@
 # SPEC 11 — Eliminar un producto
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 03, SPEC 07, SPEC 08, SPEC 10
 > **Date:** 2026-12-15
 > **Objective:** Permitir eliminar un producto con `DELETE /product/{id}`, deslizando su fila en el listado o con un botón en su detalle, siempre con confirmación previa.
@@ -139,23 +139,23 @@ Cada paso deja el proyecto compilando.
 
 ## Criterios de aceptación
 
-- [ ] El proyecto compila sin errores ni warnings nuevos.
-- [ ] Al deslizar una fila hacia la izquierda aparece un botón rojo "Eliminar" con ícono de bote de basura.
-- [ ] Deslizar la fila por completo no elimina nada ni abre la alerta de confirmación.
-- [ ] Al tocar "Eliminar" aparece la alerta de confirmación "¿Eliminar «{nombre}»?" con "Eliminar" y "Cancelar".
-- [ ] "Cancelar" cierra la alerta, no llama al servicio, y la fila sigue ahí.
-- [ ] Al confirmar se ve el overlay de carga y el listado no responde a toques hasta que termina.
-- [ ] Si el servicio responde 204, la fila desaparece y el producto ya no sale al recargar la app.
-- [ ] Con una búsqueda activa, eliminar el único resultado muestra `ContentUnavailableView.search`.
-- [ ] Sin conexión, al confirmar aparece "No se pudo eliminar el producto" con el mensaje del error, y la fila sigue.
-- [ ] "Reintentar" en esa alerta vuelve a llamar a `DELETE` con el mismo producto. "Cerrar" la cierra sin llamar al servicio.
-- [ ] El detalle muestra el botón rojo "Eliminar producto" debajo del precio, al fondo de la vista.
-- [ ] En el detalle, "Cancelar" en la alerta de confirmación no llama al servicio.
-- [ ] En el detalle, mientras se elimina, se ve el overlay y no aparece el botón "atrás".
-- [ ] En el detalle, si sale bien, aparece "Producto eliminado". Al tocar "Aceptar" se vuelve al listado, y el producto ya no está.
-- [ ] Lo anterior funciona igual si se llegó al detalle desde el escáner.
-- [ ] En el detalle, si falla, aparece la alerta de error con "Reintentar" y "Cerrar", y el detalle se queda abierto.
-- [ ] Las pruebas nuevas de `ProductsEndpointTests` y `ProductListViewModelTests`, y las que ya existían, pasan con `Cmd+U`.
+- [x] El proyecto compila sin errores ni warnings nuevos.
+- [x] Al deslizar una fila hacia la izquierda aparece un botón rojo "Eliminar" con ícono de bote de basura.
+- [x] Deslizar la fila por completo no elimina nada ni abre la alerta de confirmación.
+- [x] Al tocar "Eliminar" aparece la alerta de confirmación "¿Eliminar «{nombre}»?" con "Eliminar" y "Cancelar".
+- [x] "Cancelar" cierra la alerta, no llama al servicio, y la fila sigue ahí.
+- [x] Al confirmar se ve el overlay de carga y el listado no responde a toques hasta que termina.
+- [x] Si el servicio responde 204, la fila desaparece y el producto ya no sale al recargar la app.
+- [x] Con una búsqueda activa, eliminar el único resultado muestra `ContentUnavailableView.search`.
+- [x] Sin conexión, al confirmar aparece "No se pudo eliminar el producto" con el mensaje del error, y la fila sigue.
+- [x] "Reintentar" en esa alerta vuelve a llamar a `DELETE` con el mismo producto. "Cerrar" la cierra sin llamar al servicio.
+- [x] El detalle muestra el botón rojo "Eliminar producto" debajo del precio, al fondo de la vista.
+- [x] En el detalle, "Cancelar" en la alerta de confirmación no llama al servicio.
+- [x] En el detalle, mientras se elimina, se ve el overlay y no aparece el botón "atrás".
+- [x] En el detalle, si sale bien, aparece "Producto eliminado". Al tocar "Aceptar" se vuelve al listado, y el producto ya no está.
+- [x] Lo anterior funciona igual si se llegó al detalle desde el escáner.
+- [x] En el detalle, si falla, aparece la alerta de error con "Reintentar" y "Cerrar", y el detalle se queda abierto.
+- [x] Las pruebas nuevas de `ProductsEndpointTests` y `ProductListViewModelTests`, y las que ya existían, pasan con `Cmd+U`.
 
 ---
 
