@@ -4,6 +4,8 @@
 > **Depends on:** Ninguna
 > **Date:** 2026-10-29
 > **Objective:** Mostrar, dentro de un `TabView`, un listado MVVM de productos de una tienda de abarrotes con nombre, precio y placeholder de imagen, filtrable en vivo por nombre y con navegación push al tocar una celda.
+>
+> **Nota:** Desde SPEC 10 la barra de pestañas se oculta en `ProductDetailView`. El criterio "La barra de pestañas sigue visible en el detalle" y la razón de la decisión del `NavigationStack` dentro de la pestaña quedan como registro histórico. La estructura (`TabView` → pestaña → `NavigationStack`) sigue vigente.
 
 ---
 

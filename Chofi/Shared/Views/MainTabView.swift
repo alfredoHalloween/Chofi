@@ -11,8 +11,13 @@ struct MainTabView: View {
     @State var path = NavigationPath()
     
     var body: some View {
-        NavigationStack(path: $path) {
-            ProductListView()
+        TabView {
+            NavigationStack(path: $path) {
+                ProductListView()
+            }
+            .tabItem {
+                Label("Productos", systemImage: "cart")
+            }
         }
     }
 }

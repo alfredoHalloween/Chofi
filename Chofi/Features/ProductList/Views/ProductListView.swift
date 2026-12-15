@@ -18,17 +18,19 @@ struct ProductListView: View {
         return false
     }
 
+    private var isLoaded: Bool {
+        if case .loaded = viewModel.state { return true }
+        return false
+    }
+
     var body: some View {
-        TabView {
-            content
-                .task {
-                    // Solo la primera vez: al volver del detalle el .task corre de nuevo.
-                    guard case .idle = viewModel.state else { return }
-                    await viewModel.fetchProducts()
-                }
-                .tabItem {
-                    Label("Productos", systemImage: "cart")
-                }
+        @Bindable var viewModel = viewModel
+
+        content
+        .task {
+            // Solo la primera vez: al volver del detalle el .task corre de nuevo.
+            guard case .idle = viewModel.state else { return }
+            await viewModel.fetchProducts()
         }
         .disabled(isLookingUp)
         .overlay {
@@ -42,6 +44,8 @@ struct ProductListView: View {
             }
         }
         .navigationTitle("Productos")
+        // Va en la raíz del NavigationStack para que se muestre en la barra de navegación (SPEC 10).
+        .productSearch(text: $viewModel.searchText, isEnabled: isLoaded)
         .toolbar {
             // upsert solo actúa sobre una lista cargada.
             if case .loaded = viewModel.state {
@@ -140,13 +144,16 @@ struct ProductListView: View {
         case .idle, .loading:
             ProgressView()
         case .loaded:
-            List(viewModel.filteredProducts) { product in
-                NavigationLink(value: product) {
-                    ProductRowView(product: product)
+            if viewModel.hasNoSearchResults {
+                ContentUnavailableView.search(text: viewModel.searchText)
+            } else {
+                List(viewModel.filteredProducts) { product in
+                    NavigationLink(value: product) {
+                        ProductRowView(product: product)
+                    }
                 }
+                .listStyle(.plain)
             }
-            .listStyle(.plain)
-            .searchable(text: $viewModel.searchText, prompt: "Buscar por nombre")
         case .error(let message):
             ContentUnavailableView {
                 Label("No se pudieron cargar los productos", systemImage: "wifi.exclamationmark")
@@ -160,6 +167,18 @@ struct ProductListView: View {
                 }
                 .buttonStyle(.borderedProminent)
             }
+        }
+    }
+}
+
+private extension View {
+    /// Aplica la búsqueda por nombre solo cuando `isEnabled` es `true`.
+    @ViewBuilder
+    func productSearch(text: Binding<String>, isEnabled: Bool) -> some View {
+        if isEnabled {
+            searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar por nombre")
+        } else {
+            self
         }
     }
 }

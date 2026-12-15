@@ -42,6 +42,7 @@ struct ProductDetailView: View {
         .padding()
         .navigationTitle(product.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Editar") {

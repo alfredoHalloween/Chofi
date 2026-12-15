@@ -42,8 +42,4 @@ enum ProductsEndpoint: Endpoint {
         case .create(let request), .update(_, let request): return request
         }
     }
-
-    var headers: [String: String] {
-        APIConfig.headers
-    }
 }

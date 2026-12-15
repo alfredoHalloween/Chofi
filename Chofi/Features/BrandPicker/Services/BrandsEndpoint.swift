@@ -32,8 +32,4 @@ enum BrandsEndpoint: Endpoint {
         case .brands: return nil
         }
     }
-
-    var headers: [String: String] {
-        APIConfig.headers
-    }
 }
