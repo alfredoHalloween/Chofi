@@ -124,7 +124,9 @@ final class ProductListViewModel {
         await lookup(barcode: barcode)
     }
 
+    /// Cierra la alerta de no encontrado o de error. Si "Reintentar" ya volvió a buscar, no hace nada.
     func dismissLookup() {
+        if case .searching = lookupState { return }
         lookupState = .idle
     }
 
@@ -164,7 +166,9 @@ final class ProductListViewModel {
         await confirmDeletion(of: product)
     }
 
+    /// Cierra la alerta de error. Si "Reintentar" ya volvió a eliminar, no hace nada.
     func dismissDeletion() {
+        if case .deleting = deletionState { return }
         deletionState = .idle
     }
 }

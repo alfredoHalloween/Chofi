@@ -44,17 +44,7 @@ struct ProductListView: View {
             guard case .idle = viewModel.state else { return }
             await viewModel.fetchProducts()
         }
-        .disabled(isBusy)
-        .overlay {
-            if isBusy {
-                ZStack {
-                    Color.black.opacity(0.2)
-                        .ignoresSafeArea()
-                    ProgressView()
-                        .controlSize(.large)
-                }
-            }
-        }
+        .loadingOverlay(isPresented: isBusy)
         .navigationTitle("Productos")
         // Va en la raíz del NavigationStack para que se muestre en la barra de navegación (SPEC 10).
         .productSearch(text: $viewModel.searchText, isEnabled: isLoaded)
@@ -95,37 +85,21 @@ struct ProductListView: View {
         } message: { barcode in
             Text("No hay ningún producto con el código \(barcode).")
         }
-        .alert("No se pudo buscar el producto", isPresented: isShowingLookupError, presenting: lookupErrorMessage) { _ in
-            Button("Reintentar") {
-                Task { await viewModel.retryLookup() }
-            }
-            Button("Cerrar", role: .cancel) {
-                viewModel.dismissLookup()
-            }
-        } message: { message in
-            Text(message)
+        .retryAlert(
+            "No se pudo buscar el producto",
+            message: lookupErrorMessage,
+            onRetry: { Task { await viewModel.retryLookup() } },
+            onDismiss: viewModel.dismissLookup
+        )
+        .deleteProductConfirmation(for: $productPendingDeletion) { product in
+            Task { await viewModel.confirmDeletion(of: product) }
         }
-        .confirmationDialog(
-            "¿Eliminar «\(productPendingDeletion?.name ?? "")»?",
-            isPresented: isConfirmingDeletion,
-            titleVisibility: .visible,
-            presenting: productPendingDeletion
-        ) { product in
-            Button("Eliminar", role: .destructive) {
-                Task { await viewModel.confirmDeletion(of: product) }
-            }
-            Button("Cancelar", role: .cancel) {}
-        }
-        .alert("No se pudo eliminar el producto", isPresented: isShowingDeletionError, presenting: deletionErrorMessage) { _ in
-            Button("Reintentar") {
-                Task { await viewModel.retryDeletion() }
-            }
-            Button("Cerrar", role: .cancel) {
-                viewModel.dismissDeletion()
-            }
-        } message: { message in
-            Text(message)
-        }
+        .retryAlert(
+            "No se pudo eliminar el producto",
+            message: deletionErrorMessage,
+            onRetry: { Task { await viewModel.retryDeletion() } },
+            onDismiss: viewModel.dismissDeletion
+        )
         .navigationDestination(for: Product.self) { product in
             ProductDetailView(product: product, onProductSaved: viewModel.upsert)
         }
@@ -162,33 +136,11 @@ struct ProductListView: View {
         )
     }
 
-    private var isShowingLookupError: Binding<Bool> {
-        Binding(
-            get: { lookupErrorMessage != nil },
-            set: { if !$0, lookupErrorMessage != nil { viewModel.dismissLookup() } }
-        )
-    }
-
     // MARK: - Eliminación (SPEC 11)
-
-    private var isConfirmingDeletion: Binding<Bool> {
-        Binding(
-            get: { productPendingDeletion != nil },
-            set: { if !$0 { productPendingDeletion = nil } }
-        )
-    }
 
     private var deletionErrorMessage: String? {
         if case .failed(_, let message) = viewModel.deletionState { return message }
         return nil
-    }
-
-    // Igual que en SPEC 08: el set solo limpia si la alerta sigue vigente.
-    private var isShowingDeletionError: Binding<Bool> {
-        Binding(
-            get: { deletionErrorMessage != nil },
-            set: { if !$0, deletionErrorMessage != nil { viewModel.dismissDeletion() } }
-        )
     }
 
     @ViewBuilder

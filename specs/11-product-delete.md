@@ -126,6 +126,11 @@ func dismissDeletion()
    - estado local de confirmación, carga, error y éxito;
    - overlay, `.disabled` y `.navigationBarBackButtonHidden` mientras carga;
    - alerta "Producto eliminado" que llama a `dismiss()`, y alerta de error con "Reintentar" y "Cerrar".
+   - Refactor de los modales que se repetían entre el listado y el detalle, sin cambiar su comportamiento. Archivo nuevo `Chofi/Shared/Views/View+Modals.swift` con tres extensiones de `View`:
+     - `loadingOverlay(isPresented:)`, que junta `.disabled` y el overlay de carga. Lo usan la búsqueda por código, la eliminación desde el listado y la del detalle;
+     - `deleteProductConfirmation(for:onConfirm:)`, el diálogo "¿Eliminar «{nombre}»?". El detalle pasa a usar `productPendingDeletion: Product?`, como el listado;
+     - `retryAlert(_:message:onRetry:onDismiss:)`, la alerta de error con "Reintentar" y "Cerrar". Reemplaza también la alerta "No se pudo buscar el producto" de SPEC 08.
+   - `dismissLookup()` y `dismissDeletion()` no hacen nada si ya hay una búsqueda o eliminación en curso. Antes, esa revisión ("solo limpia si la alerta sigue vigente") estaba en los `Binding` de la vista. Hay una prueba para cada uno.
 5. **Conexión.** Pasar `onDelete: viewModel.deleteProduct` en los dos `.navigationDestination` de `ProductListView`. Compilar y verificar los criterios en el simulador.
 
 Cada paso deja el proyecto compilando.
@@ -165,6 +170,8 @@ Cada paso deja el proyecto compilando.
 - **Sí:** la lógica en `ProductListViewModel`, compartida con el detalle por medio de `onDelete`, igual que `onProductSaved`. **No:** un `ProductDetailViewModel` nuevo con su propio DataManager, que sería más código para la misma llamada.
 - **Sí:** `deleteProduct(_:)` lanza el error para que el detalle maneje sus propias alertas. El flujo del listado (`confirmDeletion`) lo atrapa y lo guarda en `deletionState`.
 - **Sí:** alerta "Producto eliminado" antes de regresar desde el detalle, como pidió el usuario. **No:** regresar sin avisar.
+- **Sí:** extraer el overlay de carga, el diálogo de eliminar y la alerta con "Reintentar" a `View+Modals.swift`. Se repetían entre el listado y el detalle, y la alerta de SPEC 08 tenía la misma forma. **No:** dejarlos repetidos en cada vista.
+- **Sí:** la revisión de "no cerrar una operación que ya volvió a empezar" vive en `dismissLookup()` y `dismissDeletion()`, no en la vista. Así `retryAlert` no necesita saber del estado, y la regla tiene pruebas unitarias.
 - **Sí:** ocultar el botón "atrás" mientras se elimina desde el detalle. `.disabled` no afecta la barra de navegación.
 - **No:** "Deshacer" ni restaurar. Va en otra spec, junto con `GET /product/deleted`.
 - **No:** tratar el 404 como "ya eliminado". Se ve como cualquier error.

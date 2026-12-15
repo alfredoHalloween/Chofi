@@ -496,4 +496,35 @@ final class ProductListViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.deletionState, .idle)
     }
+
+    /// "Reintentar" ya volvió a eliminar cuando la alerta llama a `dismissDeletion()` al cerrarse.
+    func testDismissDeletionWhileDeletingKeepsDeleting() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(deleteResult: .success(()))
+        dataManager.holdsResponse = true
+        let arroz = Product.samples[0]
+
+        let deletion = Task { await viewModel.confirmDeletion(of: arroz) }
+        while dataManager.deletedIds.isEmpty { await Task.yield() }
+
+        viewModel.dismissDeletion()
+        XCTAssertEqual(viewModel.deletionState, .deleting(arroz))
+
+        dataManager.release()
+        await deletion.value
+    }
+
+    /// "Reintentar" ya volvió a buscar cuando la alerta llama a `dismissLookup()` al cerrarse.
+    func testDismissLookupWhileSearchingKeepsSearching() async {
+        let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .success(Product.samples[0]))
+        dataManager.holdsResponse = true
+
+        let lookup = Task { await viewModel.lookup(barcode: "7501000000011") }
+        while dataManager.barcodeCallCount == 0 { await Task.yield() }
+
+        viewModel.dismissLookup()
+        XCTAssertEqual(viewModel.lookupState, .searching(barcode: "7501000000011"))
+
+        dataManager.release()
+        await lookup.value
+    }
 }
