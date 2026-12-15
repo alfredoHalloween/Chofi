@@ -12,10 +12,22 @@ struct ProductListView: View {
     @State private var isCreatingProduct = false
     @State private var isScanning = false
     @State private var scannedCode: String?
+    /// Producto que espera confirmación en el diálogo de eliminar (SPEC 11).
+    @State private var productPendingDeletion: Product?
 
     private var isLookingUp: Bool {
         if case .searching = viewModel.lookupState { return true }
         return false
+    }
+
+    private var isDeleting: Bool {
+        if case .deleting = viewModel.deletionState { return true }
+        return false
+    }
+
+    /// Búsqueda por código o eliminación en curso: se muestra el overlay y el listado no responde.
+    private var isBusy: Bool {
+        isLookingUp || isDeleting
     }
 
     private var isLoaded: Bool {
@@ -32,9 +44,9 @@ struct ProductListView: View {
             guard case .idle = viewModel.state else { return }
             await viewModel.fetchProducts()
         }
-        .disabled(isLookingUp)
+        .disabled(isBusy)
         .overlay {
-            if isLookingUp {
+            if isBusy {
                 ZStack {
                     Color.black.opacity(0.2)
                         .ignoresSafeArea()
@@ -93,6 +105,27 @@ struct ProductListView: View {
         } message: { message in
             Text(message)
         }
+        .confirmationDialog(
+            "¿Eliminar «\(productPendingDeletion?.name ?? "")»?",
+            isPresented: isConfirmingDeletion,
+            titleVisibility: .visible,
+            presenting: productPendingDeletion
+        ) { product in
+            Button("Eliminar", role: .destructive) {
+                Task { await viewModel.confirmDeletion(of: product) }
+            }
+            Button("Cancelar", role: .cancel) {}
+        }
+        .alert("No se pudo eliminar el producto", isPresented: isShowingDeletionError, presenting: deletionErrorMessage) { _ in
+            Button("Reintentar") {
+                Task { await viewModel.retryDeletion() }
+            }
+            Button("Cerrar", role: .cancel) {
+                viewModel.dismissDeletion()
+            }
+        } message: { message in
+            Text(message)
+        }
         .navigationDestination(for: Product.self) { product in
             ProductDetailView(product: product, onProductSaved: viewModel.upsert)
         }
@@ -136,6 +169,28 @@ struct ProductListView: View {
         )
     }
 
+    // MARK: - Eliminación (SPEC 11)
+
+    private var isConfirmingDeletion: Binding<Bool> {
+        Binding(
+            get: { productPendingDeletion != nil },
+            set: { if !$0 { productPendingDeletion = nil } }
+        )
+    }
+
+    private var deletionErrorMessage: String? {
+        if case .failed(_, let message) = viewModel.deletionState { return message }
+        return nil
+    }
+
+    // Igual que en SPEC 08: el set solo limpia si la alerta sigue vigente.
+    private var isShowingDeletionError: Binding<Bool> {
+        Binding(
+            get: { deletionErrorMessage != nil },
+            set: { if !$0, deletionErrorMessage != nil { viewModel.dismissDeletion() } }
+        )
+    }
+
     @ViewBuilder
     private var content: some View {
         @Bindable var viewModel = viewModel
@@ -150,6 +205,15 @@ struct ProductListView: View {
                 List(viewModel.filteredProducts) { product in
                     NavigationLink(value: product) {
                         ProductRowView(product: product)
+                    }
+                    // Sin role: .destructive, que quitaría la fila antes de confirmar (SPEC 11).
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button {
+                            productPendingDeletion = product
+                        } label: {
+                            Label("Eliminar", systemImage: "trash")
+                        }
+                        .tint(.red)
                     }
                 }
                 .listStyle(.plain)
