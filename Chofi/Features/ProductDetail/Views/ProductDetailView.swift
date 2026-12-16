@@ -39,9 +39,16 @@ struct ProductDetailView: View {
                 .fill(Color.secondary.opacity(0.2))
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
-                    Image(systemName: "photo")
-                        .font(.system(size: 64))
-                        .foregroundColor(.secondary)
+                    AsyncImage(url: product.pic) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .padding(16)
+                    } placeholder: {
+                        Image(systemName: "photo")
+                            .font(.system(size: 64))
+                            .foregroundColor(.secondary)
+                    }
                 }
 
             Text(product.name)

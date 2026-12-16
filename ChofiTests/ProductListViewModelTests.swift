@@ -137,7 +137,7 @@ final class ProductListViewModelTests: XCTestCase {
     func testUpsertWithExistingIdReplacesProductInPlace() async {
         let viewModel = await makeLoadedViewModel()
         let original = Product.samples[1]
-        let edited = Product(id: original.id, name: "Frijol bayo 1 kg", price: 40, barcode: nil, brand: original.brand)
+        let edited = Product(id: original.id, name: "Frijol bayo 1 kg", price: 40, barcode: nil, brand: original.brand, image: nil)
 
         viewModel.upsert(edited)
 
@@ -148,7 +148,7 @@ final class ProductListViewModelTests: XCTestCase {
 
     func testUpsertWithNewIdAppendsProductAtTheEnd() async {
         let viewModel = await makeLoadedViewModel()
-        let new = Product(id: 99, name: "Nuevo", price: 10, barcode: nil, brand: Product.samples[0].brand)
+        let new = Product(id: 99, name: "Nuevo", price: 10, barcode: nil, brand: Product.samples[0].brand, image: nil)
 
         viewModel.upsert(new)
 
@@ -269,7 +269,7 @@ final class ProductListViewModelTests: XCTestCase {
 
     func testLookupOfExistingProductUpdatesListAndSetsScannedProduct() async {
         let original = Product.samples[0]
-        let fresh = Product(id: original.id, name: "Arroz 1 kg", price: 35, barcode: original.barcode, brand: original.brand)
+        let fresh = Product(id: original.id, name: "Arroz 1 kg", price: 35, barcode: original.barcode, brand: original.brand, image: nil)
         let (viewModel, dataManager) = await makeLoadedViewModel(barcodeResult: .success(fresh))
 
         await viewModel.lookup(barcode: "7501000000011")
@@ -283,7 +283,7 @@ final class ProductListViewModelTests: XCTestCase {
     }
 
     func testLookupOfProductNotInListAppendsIt() async {
-        let new = Product(id: 99, name: "Café 200 g", price: 89, barcode: "7501000000999", brand: Product.samples[0].brand)
+        let new = Product(id: 99, name: "Café 200 g", price: 89, barcode: "7501000000999", brand: Product.samples[0].brand, image: nil)
         let (viewModel, _) = await makeLoadedViewModel(barcodeResult: .success(new))
 
         await viewModel.lookup(barcode: "7501000000999")
