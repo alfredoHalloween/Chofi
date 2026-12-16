@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		46589AA2C47877EC25C8AFFC /* ProductImageEncoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */; };
+		3CBA404CE48ADF7C4C01FBAD /* ProductImageEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B063011480F074060F92B89 /* ProductImageEncoder.swift */; };
 		06042CCFEB0872A538865DCA /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6405CC72A9348CBDCADE4F /* ProductDetailView.swift */; };
 		0C260C793D58D7F38CFDFFA1 /* ProductRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FF26AC99476FF68FC4EE1BC /* ProductRequest.swift */; };
 		261C648A30B278240080F449 /* URL+ImageAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261C648930B278240080F449 /* URL+ImageAssets.swift */; };
@@ -72,6 +74,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageEncoderTests.swift; sourceTree = "<group>"; };
+		4B063011480F074060F92B89 /* ProductImageEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageEncoder.swift; sourceTree = "<group>"; };
 		05DCE02E1CF75AC1B2C2D2AC /* CameraPreviewView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		060CC89B03C653BDBE6756DC /* LoaderState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoaderState.swift; sourceTree = "<group>"; };
 		12F6ABB7AF69930F9CF66152 /* Product.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Product.swift; sourceTree = "<group>"; };
@@ -208,6 +212,7 @@
 				A05C0F1A00000000000C0004 /* BrandPickerViewModelTests.swift */,
 				A06C0F1A00000000000A0005 /* CurrencyInputTests.swift */,
 				A07C0F1A00000000000A0002 /* ProductsEndpointTests.swift */,
+				F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */,
 			);
 			path = ChofiTests;
 			sourceTree = "<group>";
@@ -404,6 +409,7 @@
 			isa = PBXGroup;
 			children = (
 				261C648930B278240080F449 /* URL+ImageAssets.swift */,
+				4B063011480F074060F92B89 /* ProductImageEncoder.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -587,6 +593,7 @@
 				26CF689D3093984500F8BBA0 /* ChofiApp.swift in Sources */,
 				8CE65ECC827319BAEFCAD93E /* Product.swift in Sources */,
 				261C648A30B278240080F449 /* URL+ImageAssets.swift in Sources */,
+				3CBA404CE48ADF7C4C01FBAD /* ProductImageEncoder.swift in Sources */,
 				9D6FBA814B57568A92CBA932 /* Product+Samples.swift in Sources */,
 				4C574F63C7E164343C9A00D9 /* BarcodeScannerState.swift in Sources */,
 				E3E60FA779540A2FD61D2127 /* ProductListViewModel.swift in Sources */,
@@ -630,6 +637,7 @@
 				A05C0F1A00000000000C0003 /* BrandPickerViewModelTests.swift in Sources */,
 				A06C0F1A00000000000A0004 /* CurrencyInputTests.swift in Sources */,
 				A07C0F1A00000000000A0001 /* ProductsEndpointTests.swift in Sources */,
+				46589AA2C47877EC25C8AFFC /* ProductImageEncoderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
