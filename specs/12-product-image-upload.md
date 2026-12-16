@@ -196,6 +196,7 @@ Cada paso deja el proyecto compilando.
 - **Sí:** guardar aparte la operación fallida para el reintento, como `failedDeletion` (SPEC 11).
 - **Sí:** `MultipartFormData` de NetworkKit 1.1.0. **No:** armar el body a mano en la app.
 - **No:** pruebas de UI. El menú, el picker y la cámara se verifican a mano.
+- **Sí:** corregir en esta rama las 5 pruebas de `ProductsEndpointTests` (y los comentarios de `ProductsEndpoint`) que esperaban `/product`. El código usa `/products` desde el commit `b80c762` y fallaban antes de esta spec. Se corrigen aquí para poder cumplir el criterio de que pasen las pruebas existentes (decisión tomada al implementar el paso 1).
 
 ---
 
