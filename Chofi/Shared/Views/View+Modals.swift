@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Modales compartidos por el listado y el detalle de productos (SPEC 08 y SPEC 11).
+/// Modales compartidos por el listado y el detalle de productos (SPEC 08, SPEC 11 y SPEC 12).
 extension View {
 
     /// Deshabilita la vista y le pone encima un fondo oscuro con un `ProgressView` grande.
@@ -48,12 +48,13 @@ extension View {
     }
 
     /// Alerta de error con "Reintentar" y "Cerrar". Se muestra mientras `message` no es `nil`.
+    /// Con `onRetry` en `nil` solo muestra "Cerrar", para errores que reintentar no arregla (SPEC 12).
     /// `onDismiss` corre siempre que la alerta se cierra, también después de "Reintentar":
     /// no debe borrar una operación que ya volvió a empezar.
     func retryAlert(
         _ title: String,
         message: String?,
-        onRetry: @escaping () -> Void,
+        onRetry: (() -> Void)?,
         onDismiss: @escaping () -> Void
     ) -> some View {
         alert(
@@ -64,7 +65,9 @@ extension View {
             ),
             presenting: message
         ) { _ in
-            Button("Reintentar", action: onRetry)
+            if let onRetry {
+                Button("Reintentar", action: onRetry)
+            }
             Button("Cerrar", role: .cancel) {}
         } message: { message in
             Text(message)

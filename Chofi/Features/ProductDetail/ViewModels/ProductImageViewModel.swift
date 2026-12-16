@@ -72,6 +72,14 @@ final class ProductImageViewModel {
         return await perform(.upload(productId: product.id, jpegData: jpegData))
     }
 
+    /// La foto elegida no se pudo leer (por ejemplo, no se descargó de iCloud). Muestra el mismo error
+    /// que una imagen que no cabe en 2 MB, sin "Reintentar". Si hay una operación en curso, no hace nada.
+    func reportUnreadableImage() {
+        guard !isBusy else { return }
+        failedOperation = nil
+        state = .failed(title: Self.uploadFailedTitle, message: Self.encodingFailedMessage, canRetry: false)
+    }
+
     /// DELETE y, si sale bien, regresa `product.replacingImage(nil)`.
     func removeImage(from product: Product) async -> Product? {
         guard !isBusy else { return nil }

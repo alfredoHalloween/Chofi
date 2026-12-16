@@ -218,4 +218,18 @@ final class ProductImageViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.state, .idle)
     }
+
+    func testUnreadableImageShowsErrorWithoutRetry() async {
+        let dataManager = FakeProductsDataManager()
+        let viewModel = ProductImageViewModel(dataManager: dataManager)
+
+        viewModel.reportUnreadableImage()
+
+        XCTAssertEqual(viewModel.state, .failed(title: "No se pudo subir la imagen",
+                                                message: "No se pudo preparar la imagen.",
+                                                canRetry: false))
+        let result = await viewModel.retry()
+        XCTAssertNil(result)
+        XCTAssertEqual(dataManager.callCount, 0)
+    }
 }
