@@ -10,17 +10,22 @@ import NetworkKit
 @testable import Chofi
 
 /// Doble de `ProductsDataManagerProtocol`. Devuelve `result` (listado), `barcodeResult` (búsqueda
-/// por código) o `deleteResult` (eliminación) y cuenta las llamadas.
+/// por código), `deleteResult` (eliminación), `uploadImageResult` o `deleteImageResult` (imagen, SPEC 12)
+/// y cuenta las llamadas.
 /// Con `holdsResponse` en `true`, la respuesta espera hasta llamar a `release()`.
 @MainActor
 private final class FakeProductsDataManager: ProductsDataManagerProtocol {
     var result: Result<[Product], Error>
     var barcodeResult: Result<Product, Error>
     var deleteResult: Result<Void, Error> = .success(())
+    var uploadImageResult: Result<Product, Error> = .success(Product.samples[0])
+    var deleteImageResult: Result<Void, Error> = .success(())
     var holdsResponse = false
     private(set) var callCount = 0
     private(set) var requestedBarcodes: [String] = []
     private(set) var deletedIds: [Int] = []
+    private(set) var uploadedImages: [(productId: Int, jpegData: Data)] = []
+    private(set) var deletedImageIds: [Int] = []
     private var pending: CheckedContinuation<Void, Never>?
 
     var barcodeCallCount: Int { requestedBarcodes.count }
@@ -53,6 +58,22 @@ private final class FakeProductsDataManager: ProductsDataManagerProtocol {
             await withCheckedContinuation { pending = $0 }
         }
         try deleteResult.get()
+    }
+
+    func uploadImage(productId: Int, jpegData: Data) async throws -> Product {
+        uploadedImages.append((productId, jpegData))
+        if holdsResponse {
+            await withCheckedContinuation { pending = $0 }
+        }
+        return try uploadImageResult.get()
+    }
+
+    func deleteImage(productId: Int) async throws {
+        deletedImageIds.append(productId)
+        if holdsResponse {
+            await withCheckedContinuation { pending = $0 }
+        }
+        try deleteImageResult.get()
     }
 
     // El listado no crea ni edita; estos métodos solo cumplen el protocolo.

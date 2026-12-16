@@ -46,6 +46,14 @@ private final class FakeProductFormDataManager: ProductsDataManagerProtocol {
         fatalError("No se usa en ProductFormViewModelTests")
     }
 
+    func uploadImage(productId: Int, jpegData: Data) async throws -> Product {
+        fatalError("No se usa en ProductFormViewModelTests")
+    }
+
+    func deleteImage(productId: Int) async throws {
+        fatalError("No se usa en ProductFormViewModelTests")
+    }
+
     func release() {
         pending?.resume()
         pending = nil

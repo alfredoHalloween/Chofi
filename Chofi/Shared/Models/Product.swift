@@ -26,6 +26,11 @@ struct Product: Identifiable, Codable, Hashable, Sendable {
         case image = "image_url"
     }
 
+    /// Copia con otro `image_url` (SPEC 12). "Quitar imagen" la usa con `nil`, porque el `DELETE` no devuelve el producto.
+    func replacingImage(_ image: String?) -> Product {
+        Product(id: id, name: name, price: price, barcode: barcode, brand: brand, image: image)
+    }
+
     var formattedPrice: String {
         price.formatted(.currency(code: "MXN").locale(Locale(identifier: "es_MX")))
     }

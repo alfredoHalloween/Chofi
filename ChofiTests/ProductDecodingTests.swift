@@ -68,4 +68,24 @@ final class ProductDecodingTests: XCTestCase {
 
         XCTAssertEqual(product.price, Decimal(string: "28.10"))
     }
+
+    // MARK: - Imagen (SPEC 12)
+
+    func testReplacingImageKeepsOtherFields() {
+        let original = Product.samples[0].replacingImage("/products/1/image?v=a.jpg")
+
+        let withoutImage = original.replacingImage(nil)
+
+        XCTAssertNil(withoutImage.image)
+        XCTAssertNil(withoutImage.pic)
+        XCTAssertEqual(withoutImage.id, original.id)
+        XCTAssertEqual(withoutImage.name, original.name)
+        XCTAssertEqual(withoutImage.price, original.price)
+        XCTAssertEqual(withoutImage.barcode, original.barcode)
+        XCTAssertEqual(withoutImage.brand, original.brand)
+
+        let replaced = withoutImage.replacingImage("/products/1/image?v=b.jpg")
+        XCTAssertEqual(replaced.image, "/products/1/image?v=b.jpg")
+        XCTAssertEqual(replaced.pic?.absoluteString, APIConfig.baseURL + "/products/1/image?v=b.jpg")
+    }
 }
