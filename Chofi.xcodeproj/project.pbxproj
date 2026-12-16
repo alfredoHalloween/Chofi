@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		30F8C34C8BF83AB844F43C26 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 736C09F358B1829055D58E96 /* CameraPicker.swift */; };
 		67812184FFB16D86C6EED467 /* ProductImageViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8946120C87D2BB963859383B /* ProductImageViewModelTests.swift */; };
 		D09E25817E43668EA89CA2C3 /* ProductImageViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6483AE58DF2F2755B8F58C /* ProductImageViewModel.swift */; };
 		46589AA2C47877EC25C8AFFC /* ProductImageEncoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */; };
@@ -76,6 +77,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		736C09F358B1829055D58E96 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		8946120C87D2BB963859383B /* ProductImageViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageViewModelTests.swift; sourceTree = "<group>"; };
 		0E6483AE58DF2F2755B8F58C /* ProductImageViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageViewModel.swift; sourceTree = "<group>"; };
 		F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageEncoderTests.swift; sourceTree = "<group>"; };
@@ -338,6 +340,7 @@
 			isa = PBXGroup;
 			children = (
 				5E6405CC72A9348CBDCADE4F /* ProductDetailView.swift */,
+				736C09F358B1829055D58E96 /* CameraPicker.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -614,6 +617,7 @@
 				735F40A2022EE4E36991E937 /* BarcodeScannerViewModel.swift in Sources */,
 				C712D36FD3E88B4E123D46BD /* ProductRowView.swift in Sources */,
 				06042CCFEB0872A538865DCA /* ProductDetailView.swift in Sources */,
+				30F8C34C8BF83AB844F43C26 /* CameraPicker.swift in Sources */,
 				D09E25817E43668EA89CA2C3 /* ProductImageViewModel.swift in Sources */,
 				76861F78C46EBF2177CDE443 /* BarcodeScannerView.swift in Sources */,
 				568F1E78120333BE6F390F38 /* CameraPreviewView.swift in Sources */,
@@ -807,7 +811,7 @@
 				DEVELOPMENT_TEAM = 253N693A8R;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Chofi usa la cámara para leer el código de barras de los productos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Chofi usa la cámara para leer códigos de barras y tomar fotos de los productos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -837,7 +841,7 @@
 				DEVELOPMENT_TEAM = 253N693A8R;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Chofi usa la cámara para leer el código de barras de los productos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Chofi usa la cámara para leer códigos de barras y tomar fotos de los productos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
