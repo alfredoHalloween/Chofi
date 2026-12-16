@@ -16,8 +16,15 @@ struct ProductRowView: View {
                 .fill(Color.secondary.opacity(0.2))
                 .frame(width: 56, height: 56)
                 .overlay {
-                    Image(systemName: "photo")
-                        .foregroundColor(.secondary)
+                    AsyncImage(url: product.pic) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .padding(4)
+                    } placeholder: {
+                        Image(systemName: "photo")
+                            .foregroundColor(.secondary)
+                    }
                 }
 
             VStack(alignment: .leading, spacing: 4) {
@@ -25,11 +32,6 @@ struct ProductRowView: View {
                     .font(.headline)
                 Text(product.brand.name)
                     .font(.caption)
-                /*
-                Text(product.formattedPrice)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                 */
             }
             Spacer()
             Text(product.formattedPrice)
