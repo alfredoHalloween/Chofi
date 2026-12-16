@@ -30,7 +30,7 @@ La app ya decodifica `image_url` (`Product.image`) y lo muestra con `AsyncImage`
 - `Product.replacingImage(_:)`: devuelve una copia con otro `image`. La usa "Quitar imagen", porque el `DELETE` no devuelve el producto.
 - `ProductImageViewModel` (`Chofi/Features/ProductDetail/ViewModels/ProductImageViewModel.swift`) con los estados de subida, eliminación, error y reintento.
 - **Detalle** (`ProductDetailView`):
-  - la imagen (o el placeholder) se vuelve un `Menu` con:
+  - un botón redondo en la esquina inferior derecha de la imagen (ícono `plus` sin imagen, `camera` con imagen) abre un `Menu` con:
     - "Elegir de Fotos" (`photosPicker`, solo imágenes);
     - "Tomar foto" (solo si `UIImagePickerController.isSourceTypeAvailable(.camera)`);
     - "Quitar imagen", con `role: .destructive`, solo si el producto tiene imagen;
@@ -148,7 +148,7 @@ enum ProductImageState: Equatable {
      - `dismissError()` no hace nada durante una operación en curso.
 5. **Cámara.** Crear `CameraPicker.swift` y cambiar el texto de `NSCameraUsageDescription` en las dos configuraciones.
 6. **Detalle.** En `ProductDetailView.swift`:
-   - `Menu` sobre la imagen, con el placeholder "Agregar imagen";
+   - botón con `Menu` en la esquina de la imagen, y el placeholder "Agregar imagen";
    - `photosPicker`: carga `Data` con `loadTransferable` y luego `UIImage(data:)`;
    - `fullScreenCover` con `CameraPicker`;
    - alerta "¿Quitar la imagen?";
@@ -164,7 +164,7 @@ Cada paso deja el proyecto compilando.
 ## Criterios de aceptación
 
 - [ ] El proyecto compila sin errores ni warnings nuevos con NetworkKit 1.1.0.
-- [ ] En el detalle de un producto sin imagen se ve el placeholder con "Agregar imagen". Al tocarlo aparece un menú con "Elegir de Fotos" y "Tomar foto" (este último solo en un dispositivo con cámara), sin "Quitar imagen".
+- [ ] En el detalle de un producto sin imagen se ve el placeholder con "Agregar imagen" y un botón con `plus` en la esquina. Al tocar el botón aparece un menú con "Elegir de Fotos" y "Tomar foto" (este último solo en un dispositivo con cámara), sin "Quitar imagen".
 - [ ] En el simulador, el menú no muestra "Tomar foto".
 - [ ] Elegir una foto de Fotos muestra el overlay de carga, oculta el botón "atrás" y, al terminar, la imagen aparece en el detalle.
 - [ ] Al regresar al listado, la fila de ese producto muestra la imagen nueva sin recargar.
@@ -184,7 +184,7 @@ Cada paso deja el proyecto compilando.
 ## Decisiones tomadas y descartadas
 
 - **Sí:** editar la imagen desde el detalle, como subrecurso aparte de "Editar". Coincide con el servicio (`PUT /{id}/image` separado de `PUT /{id}`). **No:** un campo en `ProductFormView`, que obliga a dos llamadas al guardar y a manejar un guardado a medias. Queda fuera de alcance.
-- **Sí:** un `Menu` al tocar la imagen. **No:** otro botón en la toolbar junto a "Editar".
+- **Sí:** un `Menu` cuya etiqueta es un botón redondo en la esquina de la imagen (cambio del 2026-12-16, tras probar en iOS 26). **No:** la imagen completa como etiqueta del `Menu`, la decisión inicial. En iOS 26 el menú se abre deformando su etiqueta: la imagen desaparece mientras el menú está abierto y se anima un bloque del tamaño del cuadro. **No:** tocar la imagen para abrir un `confirmationDialog`, por el problema de iPad de SPEC 11. **No:** otro botón en la toolbar junto a "Editar".
 - **Sí:** `PhotosPicker` (no pide permiso de fotos) y la cámara con `UIImagePickerController`. SwiftUI no tiene una vista de cámara nativa, y se reutiliza el permiso `NSCameraUsageDescription` que ya existe.
 - **Sí:** reducir a 1024 px y JPEG con calidad 0.8, bajando hasta 0.4. Así cabe en el límite de 2 MB y convierte HEIC, que el servicio no acepta. **No:** subir los bytes originales, que fallarían con 400 o 413.
 - **Sí:** incluir "Quitar imagen", con confirmación. El endpoint ya existe y es idempotente.

@@ -133,8 +133,19 @@ struct ProductDetailView: View {
 
     // MARK: - Imagen (SPEC 12)
 
-    /// La imagen o el placeholder. Al tocarla abre el menú para elegir, tomar o quitar la imagen.
+    /// La imagen o el placeholder, con un botón en la esquina que abre el menú para elegir, tomar o quitar la imagen.
+    ///
+    /// La etiqueta del `Menu` es solo ese botón. En iOS 26 el menú se abre deformando su etiqueta:
+    /// si la etiqueta fuera la imagen completa, la imagen desaparece y se anima un bloque grande.
     private var imageMenu: some View {
+        productImage
+            .overlay(alignment: .bottomTrailing) {
+                imageOptionsButton
+                    .padding(12)
+            }
+    }
+
+    private var imageOptionsButton: some View {
         Menu {
             Button {
                 isPickingPhoto = true
@@ -156,34 +167,42 @@ struct ProductDetailView: View {
                 }
             }
         } label: {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.secondary.opacity(0.2))
-                .aspectRatio(1, contentMode: .fit)
-                .overlay {
-                    if product.pic != nil {
-                        AsyncImage(url: product.pic) { image in
-                            image
-                                .resizable()
-                                .scaledToFit()
-                                .padding(16)
-                        } placeholder: {
-                            Image(systemName: "photo")
-                                .font(.system(size: 64))
-                                .foregroundColor(.secondary)
-                        }
-                    } else {
-                        VStack(spacing: 8) {
-                            Image(systemName: "photo")
-                                .font(.system(size: 64))
-                            Text("Agregar imagen")
-                                .font(.headline)
-                        }
-                        .foregroundColor(.secondary)
-                    }
-                }
+            Image(systemName: product.image == nil ? "plus" : "camera")
+                .font(.title2)
+                .frame(width: 32, height: 32)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .controlSize(.large)
         .accessibilityLabel(product.image == nil ? "Agregar imagen" : "Cambiar imagen")
+    }
+
+    private var productImage: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(Color.secondary.opacity(0.2))
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                if product.pic != nil {
+                    AsyncImage(url: product.pic) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .padding(16)
+                    } placeholder: {
+                        Image(systemName: "photo")
+                            .font(.system(size: 64))
+                            .foregroundColor(.secondary)
+                    }
+                } else {
+                    VStack(spacing: 8) {
+                        Image(systemName: "photo")
+                            .font(.system(size: 64))
+                        Text("Agregar imagen")
+                            .font(.headline)
+                    }
+                    .foregroundColor(.secondary)
+                }
+            }
     }
 
     /// Título, mensaje y si se puede reintentar, cuando la última operación de imagen falló.
