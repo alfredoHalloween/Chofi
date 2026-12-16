@@ -17,7 +17,7 @@ enum BrandsEndpoint: Endpoint {
 
     var path: String {
         switch self {
-        case .brands: return "/brand"
+        case .brands: return "/brands"
         }
     }
 
