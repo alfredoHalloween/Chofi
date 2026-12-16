@@ -21,11 +21,9 @@ enum ProductsEndpoint: Endpoint {
 
     var path: String {
         switch self {
-        case .products: return "/product"
-        case .create: return "/product"
-        case .update(let id, _): return "/product/\(id)"
-        case .byBarcode(let barcode): return "/product/barcode/\(barcode)"
-        case .delete(let id): return "/product/\(id)"
+        case .products, .create: return "/products"
+        case .update(let id, _), .delete(id: let id): return "/products/\(id)"
+        case .byBarcode(let barcode): return "/products/barcode/\(barcode)"
         }
     }
 

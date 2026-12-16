@@ -23,12 +23,24 @@ struct ProductRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(product.name)
                     .font(.headline)
+                Text(product.brand.name)
+                    .font(.caption)
+                /*
                 Text(product.formattedPrice)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
+                 */
             }
+            Spacer()
+            Text(product.formattedPrice)
+                .font(.title3)
+                .bold()
+                .padding(8)
+                .background(.red)
+                .clipShape(.capsule)
         }
         .padding(.vertical, 4)
+        .preferredColorScheme(.dark)
     }
 }
 
