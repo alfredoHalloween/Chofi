@@ -20,7 +20,7 @@ struct ProductRowView: View {
                         image
                             .resizable()
                             .scaledToFit()
-                            .padding(4)
+                            .clipShape(.rect(cornerRadius: 8))
                     } placeholder: {
                         Image(systemName: "photo")
                             .foregroundColor(.secondary)

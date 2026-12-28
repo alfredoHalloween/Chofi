@@ -7,6 +7,7 @@
 
 import PhotosUI
 import SwiftUI
+import PhotosUI
 
 struct ProductDetailView: View {
     /// Se reemplaza con el producto que devuelve el servicio al editar.
@@ -187,7 +188,7 @@ struct ProductDetailView: View {
                         image
                             .resizable()
                             .scaledToFit()
-                            .padding(16)
+                            .clipShape(.rect(cornerRadius: 16))
                     } placeholder: {
                         Image(systemName: "photo")
                             .font(.system(size: 64))
