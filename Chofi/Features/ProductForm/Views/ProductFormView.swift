@@ -186,6 +186,13 @@ private struct PreviewProductsDataManager: ProductsDataManagerProtocol {
     }
 
     func deleteProduct(id: Int) async throws {}
+
+    func uploadImage(productId: Int, jpegData: Data) async throws -> Product {
+        try await Task.sleep(for: .seconds(1))
+        return Product.samples.first { $0.id == productId } ?? Product.samples[0]
+    }
+
+    func deleteImage(productId: Int) async throws {}
 }
 
 #Preview("Nuevo producto") {

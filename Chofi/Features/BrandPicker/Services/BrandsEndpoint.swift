@@ -9,7 +9,7 @@ import Foundation
 import NetworkKit
 
 enum BrandsEndpoint: Endpoint {
-    case brands  // GET /brand
+    case brands  // GET /brands
 
     var baseURL: String {
         APIConfig.baseURL

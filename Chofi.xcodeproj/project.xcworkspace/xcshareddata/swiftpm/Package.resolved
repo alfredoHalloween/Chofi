@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/alfredoHalloween/NetworkKit.git",
       "state" : {
-        "revision" : "70da811c1ca66119cd30297dad776f7d96e32d2b",
-        "version" : "1.0.0"
+        "revision" : "94a020e243150a159225965afd09f5f6915b9d1f",
+        "version" : "1.1.0"
       }
     }
   ],

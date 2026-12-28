@@ -8,7 +8,7 @@ Chofi es una app iOS en SwiftUI para administrar el catálogo de productos de Ab
 
 - iOS 17.0 como mínimo, Swift 5.
 - Un único scheme: `Chofi`. Targets: `Chofi`, `ChofiTests` (XCTest) y `ChofiUITests`.
-- Única dependencia (SPM): [NetworkKit](https://github.com/alfredoHalloween/NetworkKit) 1.0.0. Provee `Endpoint`, `HTTPMethod`, `NetworkClient` y `NetworkManager`.
+- Única dependencia (SPM): [NetworkKit](https://github.com/alfredoHalloween/NetworkKit) 1.1.0. Provee `Endpoint`, `HTTPMethod`, `NetworkClient`, `NetworkManager` y `MultipartFormData`.
 - El código, los comentarios, los textos de la UI y las specs están en español.
 
 ## Compilar y probar
@@ -47,8 +47,8 @@ Chofi/
     ├── Models/       Product, Brand, ProductRequest, Product+Samples
     ├── Network/      APIConfig
     ├── State/        LoaderState<T>
-    ├── Utils/
-    └── Views/        MainTabView
+    ├── Utils/        ProductImageEncoder, URL+ImageAssets
+    └── Views/        MainTabView, View+Modals
 ```
 
 Features: `ProductList`, `ProductDetail`, `ProductForm`, `BrandPicker` y `BarcodeScanner`.
@@ -57,11 +57,12 @@ Features: `ProductList`, `ProductDetail`, `ProductForm`, `BrandPicker` y `Barcod
 
 - **`APIConfig`** (`Chofi/Shared/Network/APIConfig.swift`) es el único lugar donde vive la URL base: `https://api.abarroteschofi.com`. Todos los endpoints la usan con `var baseURL: String { APIConfig.baseURL }`. Nunca escribas la URL directamente en un endpoint.
 - **No hay headers personalizados.** El servicio ya no pasa por ngrok, así que se eliminaron `APIConfig.headers` y el header `ngrok-skip-browser-warning`. Los endpoints no implementan `headers` y usan el valor por defecto de NetworkKit. Si algún día hace falta un header común (por ejemplo, autenticación), agrégalo en `APIConfig` y no repartido entre los endpoints.
-- **Endpoints**: cada uno es un `enum` que conforma `Endpoint` y define `baseURL`, `path`, `method` y `body`. La ruta y el método se documentan con un comentario en cada `case`:
-  - `ProductsEndpoint`: `GET /product`, `POST /product`, `PUT /product/{id}` y `GET /product/barcode/{barcode}`.
-  - `BrandsEndpoint`: listado de marcas.
+- **Endpoints**: cada uno es un `enum` que conforma `Endpoint` y define `baseURL`, `path`, `method` y `body`, o `multipartBody` si sube un archivo (los dos son excluyentes). La ruta y el método se documentan con un comentario en cada `case`:
+  - `ProductsEndpoint`: `GET /products`, `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`, `GET /products/barcode/{barcode}`, `PUT /products/{id}/image` (multipart, parte `image`) y `DELETE /products/{id}/image`.
+  - `BrandsEndpoint`: listado de marcas (`GET /brands`).
 - **DataManagers**: hay un protocolo (`ProductsDataManagerProtocol`, `BrandsDataManagerProtocol`) y una clase `final` que recibe `any NetworkClient` en el `init`, con `NetworkManager()` como valor por defecto. Cada recurso tiene un solo DataManager.
 - `ProductsEndpointTests` fija las rutas contra el contrato del servicio `msvc-products`. Si cambias una ruta, actualiza esa prueba.
+- **Imagen del producto** (SPEC 12): `image_url` es una ruta relativa (`/products/{id}/image?v=<archivo>`) y `Product.pic` le antepone `APIConfig.baseURL`. Cambia en cada subida, así que `AsyncImage` no muestra una imagen vieja. Antes de subir, `ProductImageEncoder` reduce la foto a JPEG de 1024 px y 2 MB como máximo (límite del servicio). La subida y la eliminación viven en `ProductImageViewModel` (`Features/ProductDetail/ViewModels`).
 
 ### ViewModels
 
