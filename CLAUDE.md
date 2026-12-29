@@ -63,6 +63,7 @@ Features: `ProductList`, `ProductDetail`, `ProductForm`, `BrandPicker` y `Barcod
 - **DataManagers**: hay un protocolo (`ProductsDataManagerProtocol`, `BrandsDataManagerProtocol`) y una clase `final` que recibe `any NetworkClient` en el `init`, con `NetworkManager()` como valor por defecto. Cada recurso tiene un solo DataManager.
 - `ProductsEndpointTests` fija las rutas contra el contrato del servicio `msvc-products`. Si cambias una ruta, actualiza esa prueba.
 - **Imagen del producto** (SPEC 12): `image_url` es una ruta relativa (`/products/{id}/image?v=<archivo>`) y `Product.pic` le antepone `APIConfig.baseURL`. Cambia en cada subida, así que `AsyncImage` no muestra una imagen vieja. Antes de subir, `ProductImageEncoder` reduce la foto a JPEG de 1024 px y 2 MB como máximo (límite del servicio). La subida y la eliminación viven en `ProductImageViewModel` (`Features/ProductDetail/ViewModels`).
+- **Miniatura del producto**: `thumbnail_url` (`/products/{id}/thumbnail?v=<archivo>`, JPEG de 300 px como máximo) la genera `msvc-products` al subir la imagen. `ProductRowView` usa `Product.thumbnail` y `ProductDetailView` usa `Product.pic`. Las dos rutas cambian juntas: `replacingImage(_:thumbnail:)` recibe ambas.
 
 ### ViewModels
 

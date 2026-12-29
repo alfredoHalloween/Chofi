@@ -72,20 +72,43 @@ final class ProductDecodingTests: XCTestCase {
     // MARK: - Imagen (SPEC 12)
 
     func testReplacingImageKeepsOtherFields() {
-        let original = Product.samples[0].replacingImage("/products/1/image?v=a.jpg")
+        let original = Product.samples[0].replacingImage("/products/1/image?v=a.jpg", thumbnail: "/products/1/thumbnail?v=a.jpg")
 
-        let withoutImage = original.replacingImage(nil)
+        let withoutImage = original.replacingImage(nil, thumbnail: nil)
 
-        XCTAssertNil(withoutImage.image)
+        XCTAssertNil(withoutImage.imageURL)
         XCTAssertNil(withoutImage.pic)
+        XCTAssertNil(withoutImage.thumbnailURL)
+        XCTAssertNil(withoutImage.thumbnail)
         XCTAssertEqual(withoutImage.id, original.id)
         XCTAssertEqual(withoutImage.name, original.name)
         XCTAssertEqual(withoutImage.price, original.price)
         XCTAssertEqual(withoutImage.barcode, original.barcode)
         XCTAssertEqual(withoutImage.brand, original.brand)
 
-        let replaced = withoutImage.replacingImage("/products/1/image?v=b.jpg")
-        XCTAssertEqual(replaced.image, "/products/1/image?v=b.jpg")
+        let replaced = withoutImage.replacingImage("/products/1/image?v=b.jpg", thumbnail: "/products/1/thumbnail?v=b.jpg")
+        XCTAssertEqual(replaced.imageURL, "/products/1/image?v=b.jpg")
         XCTAssertEqual(replaced.pic?.absoluteString, APIConfig.baseURL + "/products/1/image?v=b.jpg")
+        XCTAssertEqual(replaced.thumbnailURL, "/products/1/thumbnail?v=b.jpg")
+        XCTAssertEqual(replaced.thumbnail?.absoluteString, APIConfig.baseURL + "/products/1/thumbnail?v=b.jpg")
+    }
+
+    func testDecodesImageAndThumbnailURLs() throws {
+        let json = """
+        {
+          "id": 7,
+          "product_name": "Producto",
+          "price": 28.10,
+          "barcode": null,
+          "brand": { "id": 1, "name": "Marca" },
+          "image_url": "/products/7/image?v=a.png",
+          "thumbnail_url": "/products/7/thumbnail?v=a.png"
+        }
+        """
+
+        let product = try JSONDecoder().decode(Product.self, from: Data(json.utf8))
+
+        XCTAssertEqual(product.pic?.absoluteString, APIConfig.baseURL + "/products/7/image?v=a.png")
+        XCTAssertEqual(product.thumbnail?.absoluteString, APIConfig.baseURL + "/products/7/thumbnail?v=a.png")
     }
 }
