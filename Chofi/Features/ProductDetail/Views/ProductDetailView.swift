@@ -183,7 +183,7 @@ struct ProductDetailView: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if product.pic != nil {
-                    AsyncImage(url: product.pic) { image in
+                    CachedAsyncImage(url: product.pic) { image in
                         image
                             .resizable()
                             .scaledToFit()

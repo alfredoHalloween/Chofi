@@ -11,7 +11,9 @@
 		67812184FFB16D86C6EED467 /* ProductImageViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8946120C87D2BB963859383B /* ProductImageViewModelTests.swift */; };
 		D09E25817E43668EA89CA2C3 /* ProductImageViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6483AE58DF2F2755B8F58C /* ProductImageViewModel.swift */; };
 		46589AA2C47877EC25C8AFFC /* ProductImageEncoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */; };
+		5E13CAC4E0000000000000C1 /* ImageCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E13CAC4E0000000000000C2 /* ImageCacheTests.swift */; };
 		3CBA404CE48ADF7C4C01FBAD /* ProductImageEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B063011480F074060F92B89 /* ProductImageEncoder.swift */; };
+		5E13CAC4E0000000000000A1 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E13CAC4E0000000000000A2 /* ImageCache.swift */; };
 		06042CCFEB0872A538865DCA /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6405CC72A9348CBDCADE4F /* ProductDetailView.swift */; };
 		0C260C793D58D7F38CFDFFA1 /* ProductRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FF26AC99476FF68FC4EE1BC /* ProductRequest.swift */; };
 		261C648A30B278240080F449 /* URL+ImageAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261C648930B278240080F449 /* URL+ImageAssets.swift */; };
@@ -46,6 +48,7 @@
 		A06C0F1A00000000000A0004 /* CurrencyInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06C0F1A00000000000A0005 /* CurrencyInputTests.swift */; };
 		A07C0F1A00000000000A0001 /* ProductsEndpointTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07C0F1A00000000000A0002 /* ProductsEndpointTests.swift */; };
 		A1C0DE0011AA22BB33CC44DD /* View+Modals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */; };
+		5E13CAC4E0000000000000B1 /* CachedAsyncImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E13CAC4E0000000000000B2 /* CachedAsyncImage.swift */; };
 		B3E4BEB633BE476A9F349DC5 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550638DCFC7FE3A2548082A9 /* MainTabView.swift */; };
 		B4449B4577C0C25EAB038B97 /* ProductRequestEncodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4562924858DA990CBA5ECF44 /* ProductRequestEncodingTests.swift */; };
 		BA5BBA2254A08437BD6FDBE8 /* ProductFormViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDD06BF4D614BFABE629228 /* ProductFormViewModel.swift */; };
@@ -81,7 +84,9 @@
 		8946120C87D2BB963859383B /* ProductImageViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageViewModelTests.swift; sourceTree = "<group>"; };
 		0E6483AE58DF2F2755B8F58C /* ProductImageViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageViewModel.swift; sourceTree = "<group>"; };
 		F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageEncoderTests.swift; sourceTree = "<group>"; };
+		5E13CAC4E0000000000000C2 /* ImageCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCacheTests.swift; sourceTree = "<group>"; };
 		4B063011480F074060F92B89 /* ProductImageEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductImageEncoder.swift; sourceTree = "<group>"; };
+		5E13CAC4E0000000000000A2 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
 		05DCE02E1CF75AC1B2C2D2AC /* CameraPreviewView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		060CC89B03C653BDBE6756DC /* LoaderState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoaderState.swift; sourceTree = "<group>"; };
 		12F6ABB7AF69930F9CF66152 /* Product.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Product.swift; sourceTree = "<group>"; };
@@ -119,6 +124,7 @@
 		A06C0F1A00000000000A0005 /* CurrencyInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyInputTests.swift; sourceTree = "<group>"; };
 		A07C0F1A00000000000A0002 /* ProductsEndpointTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductsEndpointTests.swift; sourceTree = "<group>"; };
 		A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "View+Modals.swift"; sourceTree = "<group>"; };
+		5E13CAC4E0000000000000B2 /* CachedAsyncImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CachedAsyncImage.swift"; sourceTree = "<group>"; };
 		ADB2E25815090E38E0B8E3F3 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
 		AEA4F24A83ADEEED143B59F4 /* ProductsDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductsDataManager.swift; sourceTree = "<group>"; };
 		BFC6D7A4BF610926AC8435D9 /* BarcodeScannerState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BarcodeScannerState.swift; sourceTree = "<group>"; };
@@ -219,6 +225,7 @@
 				A06C0F1A00000000000A0005 /* CurrencyInputTests.swift */,
 				A07C0F1A00000000000A0002 /* ProductsEndpointTests.swift */,
 				F6DFE56EFD1E48563A5577E9 /* ProductImageEncoderTests.swift */,
+				5E13CAC4E0000000000000C2 /* ImageCacheTests.swift */,
 				8946120C87D2BB963859383B /* ProductImageViewModelTests.swift */,
 			);
 			path = ChofiTests;
@@ -427,6 +434,7 @@
 			children = (
 				261C648930B278240080F449 /* URL+ImageAssets.swift */,
 				4B063011480F074060F92B89 /* ProductImageEncoder.swift */,
+				5E13CAC4E0000000000000A2 /* ImageCache.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -436,6 +444,7 @@
 			children = (
 				550638DCFC7FE3A2548082A9 /* MainTabView.swift */,
 				A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */,
+				5E13CAC4E0000000000000B2 /* CachedAsyncImage.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -611,6 +620,7 @@
 				8CE65ECC827319BAEFCAD93E /* Product.swift in Sources */,
 				261C648A30B278240080F449 /* URL+ImageAssets.swift in Sources */,
 				3CBA404CE48ADF7C4C01FBAD /* ProductImageEncoder.swift in Sources */,
+				5E13CAC4E0000000000000A1 /* ImageCache.swift in Sources */,
 				9D6FBA814B57568A92CBA932 /* Product+Samples.swift in Sources */,
 				4C574F63C7E164343C9A00D9 /* BarcodeScannerState.swift in Sources */,
 				E3E60FA779540A2FD61D2127 /* ProductListViewModel.swift in Sources */,
@@ -626,6 +636,7 @@
 				42343C46D0D711E803BE1D27 /* ProductListView.swift in Sources */,
 				B3E4BEB633BE476A9F349DC5 /* MainTabView.swift in Sources */,
 				A1C0DE0011AA22BB33CC44DD /* View+Modals.swift in Sources */,
+				5E13CAC4E0000000000000B1 /* CachedAsyncImage.swift in Sources */,
 				8D30931DD5BDFC947F477C62 /* LoaderState.swift in Sources */,
 				E91174D61006CA855AF3889C /* Brand.swift in Sources */,
 				4BE4675C7FD4A04F7FFFBB07 /* ProductFormView.swift in Sources */,
@@ -657,6 +668,7 @@
 				A06C0F1A00000000000A0004 /* CurrencyInputTests.swift in Sources */,
 				A07C0F1A00000000000A0001 /* ProductsEndpointTests.swift in Sources */,
 				46589AA2C47877EC25C8AFFC /* ProductImageEncoderTests.swift in Sources */,
+				5E13CAC4E0000000000000C1 /* ImageCacheTests.swift in Sources */,
 				67812184FFB16D86C6EED467 /* ProductImageViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
