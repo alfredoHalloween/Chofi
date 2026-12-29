@@ -16,7 +16,7 @@ struct ProductRowView: View {
                 .fill(Color.secondary.opacity(0.2))
                 .frame(width: 56, height: 56)
                 .overlay {
-                    AsyncImage(url: product.thumbnail) { image in
+                    CachedAsyncImage(url: product.thumbnail) { image in
                         image
                             .resizable()
                             .scaledToFit()
