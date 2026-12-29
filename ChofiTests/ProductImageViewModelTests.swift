@@ -59,7 +59,7 @@ private struct FakeError: LocalizedError {
 final class ProductImageViewModelTests: XCTestCase {
 
     private let product = Product.samples[0]
-    private var withImage: Product { product.replacingImage("/products/1/image?v=nueva.jpg") }
+    private var withImage: Product { product.replacingImage("/products/1/image?v=nueva.jpg", thumbnail: "/products/1/thumbnail?v=nueva.jpg") }
 
     private let image: UIImage = {
         let format = UIGraphicsImageRendererFormat()
@@ -125,7 +125,8 @@ final class ProductImageViewModelTests: XCTestCase {
         let result = await viewModel.removeImage(from: withImage)
 
         XCTAssertNotNil(result)
-        XCTAssertNil(result?.image)
+        XCTAssertNil(result?.imageURL)
+        XCTAssertNil(result?.thumbnailURL)
         XCTAssertEqual(result?.id, product.id)
         XCTAssertEqual(viewModel.state, .idle)
         XCTAssertEqual(dataManager.deletedImageIds, [product.id])
@@ -151,7 +152,8 @@ final class ProductImageViewModelTests: XCTestCase {
         dataManager.deleteImageResult = .success(())
         let result = await viewModel.retry()
 
-        XCTAssertNil(result?.image)
+        XCTAssertNil(result?.imageURL)
+        XCTAssertNil(result?.thumbnailURL)
         XCTAssertEqual(dataManager.deletedImageIds, [product.id, product.id])
         XCTAssertEqual(viewModel.state, .idle)
     }

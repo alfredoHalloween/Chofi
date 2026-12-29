@@ -176,13 +176,13 @@ private struct PreviewProductsDataManager: ProductsDataManagerProtocol {
     func createProduct(_ request: ProductRequest) async throws -> Product {
         try await Task.sleep(for: .seconds(1))
         return Product(id: 99, name: request.name, price: request.price, barcode: request.barcode,
-                       brand: Brand(id: request.brandId, name: "Marca \(request.brandId)"), image: nil)
+                       brand: Brand(id: request.brandId, name: "Marca \(request.brandId)"), imageURL: nil, thumbnailURL: nil)
     }
 
     func updateProduct(id: Int, _ request: ProductRequest) async throws -> Product {
         try await Task.sleep(for: .seconds(1))
         return Product(id: id, name: request.name, price: request.price, barcode: request.barcode,
-                       brand: Brand(id: request.brandId, name: "Marca \(request.brandId)"), image: nil)
+                       brand: Brand(id: request.brandId, name: "Marca \(request.brandId)"), imageURL: nil, thumbnailURL: nil)
     }
 
     func deleteProduct(id: Int) async throws {}

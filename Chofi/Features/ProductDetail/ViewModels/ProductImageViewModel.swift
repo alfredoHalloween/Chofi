@@ -80,7 +80,7 @@ final class ProductImageViewModel {
         state = .failed(title: Self.uploadFailedTitle, message: Self.encodingFailedMessage, canRetry: false)
     }
 
-    /// DELETE y, si sale bien, regresa `product.replacingImage(nil)`.
+    /// DELETE y, si sale bien, regresa `product.replacingImage(nil, thumbnail: nil)`.
     func removeImage(from product: Product) async -> Product? {
         guard !isBusy else { return nil }
         state = .removing
@@ -115,7 +115,7 @@ final class ProductImageViewModel {
                 product = try await dataManager.uploadImage(productId: productId, jpegData: jpegData)
             case .remove(let original):
                 try await dataManager.deleteImage(productId: original.id)
-                product = original.replacingImage(nil)
+                product = original.replacingImage(nil, thumbnail: nil)
             }
             state = .idle
             return product

@@ -7,7 +7,6 @@
 
 import PhotosUI
 import SwiftUI
-import PhotosUI
 
 struct ProductDetailView: View {
     /// Se reemplaza con el producto que devuelve el servicio al editar.
@@ -160,7 +159,7 @@ struct ProductDetailView: View {
                     Label("Tomar foto", systemImage: "camera")
                 }
             }
-            if product.image != nil {
+            if product.imageURL != nil {
                 Button(role: .destructive) {
                     isConfirmingImageRemoval = true
                 } label: {
@@ -168,14 +167,14 @@ struct ProductDetailView: View {
                 }
             }
         } label: {
-            Image(systemName: product.image == nil ? "plus" : "camera")
+            Image(systemName: product.imageURL == nil ? "plus" : "camera")
                 .font(.title2)
                 .frame(width: 32, height: 32)
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.circle)
         .controlSize(.large)
-        .accessibilityLabel(product.image == nil ? "Agregar imagen" : "Cambiar imagen")
+        .accessibilityLabel(product.imageURL == nil ? "Agregar imagen" : "Cambiar imagen")
     }
 
     private var productImage: some View {
