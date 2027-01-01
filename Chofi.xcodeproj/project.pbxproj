@@ -73,6 +73,7 @@
 		A14C0F1A00000000000A000B /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000B /* LoginViewModel.swift */; };
 		A14C0F1A00000000000A000C /* LoginViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000C /* LoginViewModelTests.swift */; };
 		A14C0F1A00000000000A000D /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000D /* LoginView.swift */; };
+		A14C0F1A00000000000A000E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000E /* RootView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -160,6 +161,7 @@
 		A14C0F1A00000000000B000B /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
 		A14C0F1A00000000000B000C /* LoginViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModelTests.swift; sourceTree = "<group>"; };
 		A14C0F1A00000000000B000D /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		A14C0F1A00000000000B000E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -479,6 +481,7 @@
 				550638DCFC7FE3A2548082A9 /* MainTabView.swift */,
 				A1C0DE0011AA22BB33CC44DE /* View+Modals.swift */,
 				5E13CAC4E0000000000000B2 /* CachedAsyncImage.swift */,
+				A14C0F1A00000000000B000E /* RootView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -738,6 +741,7 @@
 				A14C0F1A00000000000A0009 /* SessionStore.swift in Sources */,
 				A14C0F1A00000000000A000B /* LoginViewModel.swift in Sources */,
 				A14C0F1A00000000000A000D /* LoginView.swift in Sources */,
+				A14C0F1A00000000000A000E /* RootView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

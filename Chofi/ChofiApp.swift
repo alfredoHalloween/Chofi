@@ -13,7 +13,7 @@ struct ChofiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
                 .environment(sessionStore)
         }
     }
