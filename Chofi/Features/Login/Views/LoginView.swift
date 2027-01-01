@@ -49,6 +49,11 @@ struct LoginView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
+    /// Sigue ocupada después de entrar, para no aceptar otro envío durante la transición al listado.
+    private var isBusy: Bool {
+        viewModel.state.isLoading || viewModel.state.data != nil
+    }
+
     private var header: some View {
         VStack(spacing: 12) {
             Image(systemName: "cart")
@@ -86,7 +91,7 @@ struct LoginView: View {
         }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
-        .disabled(viewModel.state.isLoading)
+        .disabled(isBusy)
     }
 
     /// Los dos campos existen siempre y solo se alterna cuál se ve: si se quitara uno con texto,
@@ -125,15 +130,15 @@ struct LoginView: View {
         Button(action: submit) {
             // El texto se queda oculto para que el botón no cambie de tamaño.
             Text("Iniciar sesión")
-                .opacity(viewModel.state.isLoading ? 0 : 1)
+                .opacity(isBusy ? 0 : 1)
                 .overlay {
-                    if viewModel.state.isLoading { ProgressView() }
+                    if isBusy { ProgressView() }
                 }
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
-        .disabled(!viewModel.canSubmit)
+        .disabled(!viewModel.canSubmit || isBusy)
     }
 
     private func submit() {
@@ -178,12 +183,7 @@ private struct PreviewAuthDataManager: AuthDataManagerProtocol {
     func refresh(refreshToken: String) async throws -> Session { .sample }
 }
 
-#Preview("Login") {
-    LoginView(dataManager: PreviewAuthDataManager())
-        .environment(SessionStore.preview(session: nil))
-}
-
-#Preview("Login oscuro") {
+#Preview {
     LoginView(dataManager: PreviewAuthDataManager())
         .environment(SessionStore.preview(session: nil))
         .preferredColorScheme(.dark)
