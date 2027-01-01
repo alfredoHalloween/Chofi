@@ -72,6 +72,7 @@
 		A14C0F1A00000000000A000A /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000A /* SessionStoreTests.swift */; };
 		A14C0F1A00000000000A000B /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000B /* LoginViewModel.swift */; };
 		A14C0F1A00000000000A000C /* LoginViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000C /* LoginViewModelTests.swift */; };
+		A14C0F1A00000000000A000D /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000D /* LoginView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -158,6 +159,7 @@
 		A14C0F1A00000000000B000A /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
 		A14C0F1A00000000000B000B /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
 		A14C0F1A00000000000B000C /* LoginViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModelTests.swift; sourceTree = "<group>"; };
+		A14C0F1A00000000000B000D /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -517,6 +519,7 @@
 				A14C0F1A00000000000C0002 /* Models */,
 				A14C0F1A00000000000C0003 /* Services */,
 				A14C0F1A00000000000C0004 /* ViewModels */,
+				A14C0F1A00000000000C0005 /* Views */,
 			);
 			path = Login;
 			sourceTree = "<group>";
@@ -545,6 +548,14 @@
 				A14C0F1A00000000000B000B /* LoginViewModel.swift */,
 			);
 			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A14C0F1A00000000000C0005 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A14C0F1A00000000000B000D /* LoginView.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -726,6 +737,7 @@
 				A14C0F1A00000000000A0008 /* KeychainSessionStorage.swift in Sources */,
 				A14C0F1A00000000000A0009 /* SessionStore.swift in Sources */,
 				A14C0F1A00000000000A000B /* LoginViewModel.swift in Sources */,
+				A14C0F1A00000000000A000D /* LoginView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

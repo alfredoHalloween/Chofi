@@ -72,3 +72,32 @@ final class SessionStore {
         }
     }
 }
+
+// MARK: - Preview
+
+#if DEBUG
+/// No guarda nada, para que las previews no toquen el Keychain.
+private struct PreviewSessionStorage: SessionStorage {
+    let session: Session?
+
+    func load() -> Session? { session }
+    func save(_ session: Session) {}
+    func clear() {}
+}
+
+extension SessionStore {
+    static func preview(session: Session? = .sample) -> SessionStore {
+        SessionStore(storage: PreviewSessionStorage(session: session))
+    }
+}
+
+extension Session {
+    /// No caduca, así que las previews nunca la renuevan.
+    static let sample = Session(
+        accessToken: "access",
+        refreshToken: "refresh",
+        expiresAt: .distantFuture,
+        user: SessionUser(id: 1, username: "alfredo", role: "ADMIN")
+    )
+}
+#endif
