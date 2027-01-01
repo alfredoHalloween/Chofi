@@ -70,6 +70,8 @@
 		A14C0F1A00000000000A0008 /* KeychainSessionStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B0008 /* KeychainSessionStorage.swift */; };
 		A14C0F1A00000000000A0009 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B0009 /* SessionStore.swift */; };
 		A14C0F1A00000000000A000A /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000A /* SessionStoreTests.swift */; };
+		A14C0F1A00000000000A000B /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000B /* LoginViewModel.swift */; };
+		A14C0F1A00000000000A000C /* LoginViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C0F1A00000000000B000C /* LoginViewModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -154,6 +156,8 @@
 		A14C0F1A00000000000B0008 /* KeychainSessionStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStorage.swift; sourceTree = "<group>"; };
 		A14C0F1A00000000000B0009 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		A14C0F1A00000000000B000A /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
+		A14C0F1A00000000000B000B /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
+		A14C0F1A00000000000B000C /* LoginViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -250,6 +254,7 @@
 				A14C0F1A00000000000B0006 /* AuthEndpointTests.swift */,
 				A14C0F1A00000000000B0007 /* SessionDecodingTests.swift */,
 				A14C0F1A00000000000B000A /* SessionStoreTests.swift */,
+				A14C0F1A00000000000B000C /* LoginViewModelTests.swift */,
 			);
 			path = ChofiTests;
 			sourceTree = "<group>";
@@ -511,6 +516,7 @@
 			children = (
 				A14C0F1A00000000000C0002 /* Models */,
 				A14C0F1A00000000000C0003 /* Services */,
+				A14C0F1A00000000000C0004 /* ViewModels */,
 			);
 			path = Login;
 			sourceTree = "<group>";
@@ -531,6 +537,14 @@
 				A14C0F1A00000000000B0005 /* AuthDataManager.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		A14C0F1A00000000000C0004 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				A14C0F1A00000000000B000B /* LoginViewModel.swift */,
+			);
+			path = ViewModels;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -711,6 +725,7 @@
 				A14C0F1A00000000000A0005 /* AuthDataManager.swift in Sources */,
 				A14C0F1A00000000000A0008 /* KeychainSessionStorage.swift in Sources */,
 				A14C0F1A00000000000A0009 /* SessionStore.swift in Sources */,
+				A14C0F1A00000000000A000B /* LoginViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -734,6 +749,7 @@
 				A14C0F1A00000000000A0006 /* AuthEndpointTests.swift in Sources */,
 				A14C0F1A00000000000A0007 /* SessionDecodingTests.swift in Sources */,
 				A14C0F1A00000000000A000A /* SessionStoreTests.swift in Sources */,
+				A14C0F1A00000000000A000C /* LoginViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
