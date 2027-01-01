@@ -8,12 +8,15 @@
 import SwiftUI
 
 struct ProductListView: View {
+    @Environment(SessionStore.self) private var sessionStore
+
     @State private var viewModel = ProductListViewModel()
     @State private var isCreatingProduct = false
     @State private var isScanning = false
     @State private var scannedCode: String?
     /// Producto que espera confirmación en la alerta de eliminar (SPEC 11).
     @State private var productPendingDeletion: Product?
+    @State private var isConfirmingSignOut = false
 
     private var isLookingUp: Bool {
         if case .searching = viewModel.lookupState { return true }
@@ -49,6 +52,10 @@ struct ProductListView: View {
         // Va en la raíz del NavigationStack para que se muestre en la barra de navegación (SPEC 10).
         .productSearch(text: $viewModel.searchText, isEnabled: isLoaded)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                accountMenu
+            }
+
             // upsert solo actúa sobre una lista cargada.
             if case .loaded = viewModel.state {
                 ToolbarItemGroup(placement: .primaryAction) {
@@ -100,12 +107,37 @@ struct ProductListView: View {
             onRetry: { Task { await viewModel.retryDeletion() } },
             onDismiss: viewModel.dismissDeletion
         )
+        .alert("¿Cerrar sesión?", isPresented: $isConfirmingSignOut) {
+            Button("Cerrar sesión", role: .destructive) {
+                sessionStore.close()
+            }
+            Button("Cancelar", role: .cancel) {}
+        }
         .navigationDestination(for: Product.self) { product in
             ProductDetailView(product: product, onProductSaved: viewModel.upsert, onDelete: viewModel.deleteProduct)
         }
         .navigationDestination(item: $viewModel.scannedProduct) { product in
             ProductDetailView(product: product, onProductSaved: viewModel.upsert, onDelete: viewModel.deleteProduct)
         }
+    }
+
+    // MARK: - Cuenta (SPEC 14)
+
+    /// Se muestra en todos los estados del listado, para poder salir aunque falle la carga.
+    private var accountMenu: some View {
+        Menu {
+            Section(sessionStore.session?.user.username ?? "") {
+                Button(role: .destructive) {
+                    isConfirmingSignOut = true
+                } label: {
+                    Label("Cerrar sesión", systemImage: "rectangle.portrait.and.arrow.right")
+                }
+            }
+        } label: {
+            Image(systemName: "person.crop.circle")
+        }
+        .accessibilityLabel("Cuenta")
+        .disabled(isBusy)
     }
 
     // MARK: - Búsqueda por código (SPEC 08)
@@ -199,8 +231,13 @@ private extension View {
     }
 }
 
+#if DEBUG
 struct ProductListView_Previews: PreviewProvider {
     static var previews: some View {
-        ProductListView()
+        NavigationStack {
+            ProductListView()
+        }
+        .environment(SessionStore.preview())
     }
 }
+#endif
