@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct ChofiApp: App {
+    @State private var sessionStore = SessionStore()
+
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
+                .environment(sessionStore)
         }
     }
 }
